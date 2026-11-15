@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-11-15T16:06:46.523Z",
+  "recordCounts": {
+    "states": 37,
+    "lgas": 774,
+    "wards": 8809,
+    "pollingUnits": 176846,
+    "geocodedPollingUnits": 163171,
+    "phantomWardsPruned": 1
+  },
+  "files": [
+    {
+      "fileName": "states.ndjson",
+      "relPath": "backend/data/geography/normalized/states.ndjson",
+      "sizeBytes": 1593,
+      "sha256": "d146eeada3db6f278e0f8098c36cc6ec408b50851f5ae74e92fa81c4056dedbf"
+    },
+    {
+      "fileName": "lgas.ndjson",
+      "relPath": "backend/data/geography/normalized/lgas.ndjson",
+      "sizeBytes": 47686,
+      "sha256": "5de549d61faed5e4a2cb1a9fbf7651648013c5a884ab9ec65d4188505fe8d7f2"
+    },
+    {
+      "fileName": "wards.ndjson",
+      "relPath": "backend/data/geography/normalized/wards.ndjson",
+      "sizeBytes": 692828,
+      "sha256": "ed021f6078b00f16b95ea39b62c176a1ebfbca6d1ca0d5afcda3cad6ca660ef4"
+    },
+    {
+      "fileName": "polling_units.ndjson",
+      "relPath": "backend/data/geography/normalized/polling_units.ndjson",
+      "sizeBytes": 42815390,
+      "sha256": "f63b632cbdcaf4ee72958284e00e1a8255e5bbbb7a0387b33701a3180993dd25"
+    },
+    {
+      "fileName": "states.json",
+      "relPath": "backend/data/geography/normalized/states.json",
+      "sizeBytes": 2483,
+      "sha256": "e549ce6a549fc25a9f192a067e0eeb38a6aaeed000d15558d0090336c8b15547"
+    },
+    {
+      "fileName": "lgas.json",
+      "relPath": "backend/data/geography/normalized/lgas.json",
+      "sizeBytes": 70908,
+      "sha256": "2892923ca30beb60efa04346aea31db487196e1a3ea2ff508bc7cdd3e59ff17b"
+    },
+    {
+      "fileName": "wards.json",
+      "relPath": "backend/data/geography/normalized/wards.json",
+      "sizeBytes": 1009954,
+      "sha256": "9f13655da62f2c7118478ec25f4b2719f2fca24e7f689a5e349bcb5c0a878591"
+    },
+    {
+      "fileName": "polling_units.json",
+      "relPath": "backend/data/geography/normalized/polling_units.json",
+      "sizeBytes": 54487228,
+      "sha256": "e815eb115479c001e619493e1827337698b69cce53610aeed7d2a9c766b31be5"
+    }
+  ]
+}

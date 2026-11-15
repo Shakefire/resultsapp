@@ -1,0 +1,955 @@
+{
+  "probedAt": "2026-11-15T16:01:57.060Z",
+  "baseUrl": "https://cvr.inecnigeria.org/PublicApi",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  "statesProbed": [
+    {
+      "stateId": 15,
+      "stateName": "FCT",
+      "lgaEndpoint": "https://cvr.inecnigeria.org/PublicApi/lgas/1/Search?data[Search][state_id]=15",
+      "lgaProbe": {
+        "status": 200,
+        "success": true,
+        "error": null,
+        "countReturned": 6
+      },
+      "sampleLgas": [
+        {
+          "lgaId": "276",
+          "lgaCode": "01",
+          "lgaName": "ABAJI",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=276",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 10,
+          "sampleWards": [
+            {
+              "wardId": "3234",
+              "wardCode": "01",
+              "wardName": "ABAJI CENTRAL",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=3234",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 9,
+              "samplePus": [
+                {
+                  "puId": "41840",
+                  "puCode": "001",
+                  "puName": "UNG. MAIKANO/KOFAR MAI UNGUWA I"
+                },
+                {
+                  "puId": "41841",
+                  "puCode": "002",
+                  "puName": "UNG. MANKO/KOFAR UNGUWAR MANKO I"
+                },
+                {
+                  "puId": "41842",
+                  "puCode": "003",
+                  "puName": "UNG. LIMAN/KOFAR UNGUWAR LIMAN I"
+                }
+              ]
+            },
+            {
+              "wardId": "3235",
+              "wardCode": "02",
+              "wardName": "ABAJI NORTH EAST",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=3235",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 20,
+              "samplePus": [
+                {
+                  "puId": "41843",
+                  "puCode": "001",
+                  "puName": "ISAH M. GANI/OLD ONA PALACE I"
+                },
+                {
+                  "puId": "41844",
+                  "puCode": "002",
+                  "puName": "UNG. NUPAWA/MATERNITY CENTRE I"
+                },
+                {
+                  "puId": "41845",
+                  "puCode": "003",
+                  "puName": "UNG. AYAURA/GIDAN AYAURA"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lgaId": "277",
+          "lgaCode": "02",
+          "lgaName": "BWARI",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=277",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 10,
+          "sampleWards": [
+            {
+              "wardId": "3244",
+              "wardCode": "01",
+              "wardName": "BWARI CENTRAL",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=3244",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 44,
+              "samplePus": [
+                {
+                  "puId": "41896",
+                  "puCode": "001",
+                  "puName": "BWARI  I   /  CENTRAL PRY. SCHOOL"
+                },
+                {
+                  "puId": "41897",
+                  "puCode": "002",
+                  "puName": "BWARI   II  /  CENTRAL PRY. SCHOOL"
+                },
+                {
+                  "puId": "41898",
+                  "puCode": "003",
+                  "puName": "BWARI SARKI  /   NEAR CHIEF PALACE"
+                }
+              ]
+            },
+            {
+              "wardId": "3245",
+              "wardCode": "02",
+              "wardName": "KUDURU",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=3245",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 52,
+              "samplePus": [
+                {
+                  "puId": "41903",
+                  "puCode": "001",
+                  "puName": "BWARI  /  TUDUN WADA/JAMB SECRETARIAT I"
+                },
+                {
+                  "puId": "41904",
+                  "puCode": "002",
+                  "puName": "BWARI  /   TUDUN WADA/JAMB SECRETARIAT II"
+                },
+                {
+                  "puId": "41905",
+                  "puCode": "003",
+                  "puName": "BWARI STAFF QTRS  /  SECURITY POST FGGC."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comparisonWithSourceA": {
+        "sourceALgaCount": 6,
+        "liveLgaCount": 6,
+        "lgaCountMatches": true,
+        "matchedLgas": [
+          {
+            "lgaId": "276",
+            "liveName": "ABAJI",
+            "sourceAName": "ABAJI",
+            "matches": true
+          },
+          {
+            "lgaId": "277",
+            "liveName": "BWARI",
+            "sourceAName": "BWARI",
+            "matches": true
+          }
+        ]
+      }
+    },
+    {
+      "stateId": 25,
+      "stateName": "LAGOS",
+      "lgaEndpoint": "https://cvr.inecnigeria.org/PublicApi/lgas/1/Search?data[Search][state_id]=25",
+      "lgaProbe": {
+        "status": 200,
+        "success": true,
+        "error": null,
+        "countReturned": 20
+      },
+      "sampleLgas": [
+        {
+          "lgaId": "506",
+          "lgaCode": "01",
+          "lgaName": "AGEGE",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=506",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 11,
+          "sampleWards": [
+            {
+              "wardId": "5759",
+              "wardCode": "01",
+              "wardName": "ISALE/IDIMANGORO",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=5759",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 58,
+              "samplePus": [
+                {
+                  "puId": "76564",
+                  "puCode": "001",
+                  "puName": "ST. JOSEPH SECONDARY SCHOOL, MANGORO"
+                },
+                {
+                  "puId": "76565",
+                  "puCode": "002",
+                  "puName": "15, SHOMIDE STREET"
+                },
+                {
+                  "puId": "76566",
+                  "puCode": "003",
+                  "puName": "1, GARUBA STREET"
+                }
+              ]
+            },
+            {
+              "wardId": "5760",
+              "wardCode": "02",
+              "wardName": "ILORO/ONIPETESI",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=5760",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 39,
+              "samplePus": [
+                {
+                  "puId": "76612",
+                  "puCode": "001",
+                  "puName": "21, OGUNJOBI STREET"
+                },
+                {
+                  "puId": "76613",
+                  "puCode": "002",
+                  "puName": "20, ADEYOOLA STREET"
+                },
+                {
+                  "puId": "76614",
+                  "puCode": "003",
+                  "puName": "18, SUBUOLA STREET"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lgaId": "507",
+          "lgaCode": "02",
+          "lgaName": "AJEROMI/IFELODUN",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=507",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 11,
+          "sampleWards": [
+            {
+              "wardId": "5770",
+              "wardCode": "01",
+              "wardName": "AGO HAUSA",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=5770",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 87,
+              "samplePus": [
+                {
+                  "puId": "77091",
+                  "puCode": "001",
+                  "puName": "L A PRIMARY SCHOOL (BALE STREET)"
+                },
+                {
+                  "puId": "77092",
+                  "puCode": "002",
+                  "puName": "24, BALE STREET"
+                },
+                {
+                  "puId": "77093",
+                  "puCode": "003",
+                  "puName": "IN FRONT OF ST. PETER'S ANGLICAN CHURCH"
+                }
+              ]
+            },
+            {
+              "wardId": "5771",
+              "wardCode": "02",
+              "wardName": "AWODI-ORA",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=5771",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 67,
+              "samplePus": [
+                {
+                  "puId": "77158",
+                  "puCode": "001",
+                  "puName": "IN FRONT OF 11 AGO HAUSA STREET"
+                },
+                {
+                  "puId": "77159",
+                  "puCode": "002",
+                  "puName": "41, AGO HAUSA STREET AJEGUNLE"
+                },
+                {
+                  "puId": "77160",
+                  "puCode": "003",
+                  "puName": "61, AGO HAUSA STREET AJEGUNLE"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comparisonWithSourceA": {
+        "sourceALgaCount": 20,
+        "liveLgaCount": 20,
+        "lgaCountMatches": true,
+        "matchedLgas": [
+          {
+            "lgaId": "506",
+            "liveName": "AGEGE",
+            "sourceAName": "AGEGE",
+            "matches": true
+          },
+          {
+            "lgaId": "507",
+            "liveName": "AJEROMI/IFELODUN",
+            "sourceAName": "AJEROMI/IFELODUN",
+            "matches": true
+          }
+        ]
+      }
+    },
+    {
+      "stateId": 20,
+      "stateName": "KANO",
+      "lgaEndpoint": "https://cvr.inecnigeria.org/PublicApi/lgas/1/Search?data[Search][state_id]=20",
+      "lgaProbe": {
+        "status": 200,
+        "success": true,
+        "error": null,
+        "countReturned": 44
+      },
+      "sampleLgas": [
+        {
+          "lgaId": "370",
+          "lgaCode": "01",
+          "lgaName": "AJINGI",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=370",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 10,
+          "sampleWards": [
+            {
+              "wardId": "4257",
+              "wardCode": "01",
+              "wardName": "AJINGI",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=4257",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 25,
+              "samplePus": [
+                {
+                  "puId": "56771",
+                  "puCode": "001",
+                  "puName": "DUGWAL, NEAR H/H HOUSE I"
+                },
+                {
+                  "puId": "56772",
+                  "puCode": "002",
+                  "puName": "DUGWAL,NEAR H/H HOUSE II"
+                },
+                {
+                  "puId": "56773",
+                  "puCode": "003",
+                  "puName": "KUMAWA BORI, NEAR, W/H HOUSE"
+                }
+              ]
+            },
+            {
+              "wardId": "4258",
+              "wardCode": "02",
+              "wardName": "BALARE",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=4258",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 13,
+              "samplePus": [
+                {
+                  "puId": "56791",
+                  "puCode": "001",
+                  "puName": "ANCHACHA/KAUDAI, KAUDAI ROAD SIDE - (ROAD)"
+                },
+                {
+                  "puId": "56792",
+                  "puCode": "002",
+                  "puName": "BALARE GABAS, BALARE P. S. I"
+                },
+                {
+                  "puId": "56793",
+                  "puCode": "003",
+                  "puName": "BALARE GABAS, BALARE P. S. II"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lgaId": "371",
+          "lgaCode": "02",
+          "lgaName": "ALBASU",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=371",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 10,
+          "sampleWards": [
+            {
+              "wardId": "4267",
+              "wardCode": "01",
+              "wardName": "ALBASU CENTRAL",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=4267",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 19,
+              "samplePus": [
+                {
+                  "puId": "56933",
+                  "puCode": "001",
+                  "puName": "BADAWA-WOMEN CENTRAL (ALBASU) I"
+                },
+                {
+                  "puId": "56934",
+                  "puCode": "002",
+                  "puName": "BADAWA-WOMEN CENTRAL (ALBASU) II"
+                },
+                {
+                  "puId": "56935",
+                  "puCode": "003",
+                  "puName": "JEMO"
+                }
+              ]
+            },
+            {
+              "wardId": "4268",
+              "wardCode": "02",
+              "wardName": "BATAIYA",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=4268",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 20,
+              "samplePus": [
+                {
+                  "puId": "56947",
+                  "puCode": "001",
+                  "puName": "BATAIYA GARI-BATAYA P.S I"
+                },
+                {
+                  "puId": "56948",
+                  "puCode": "002",
+                  "puName": "BATAIYA GARI-BATAYA P.S II"
+                },
+                {
+                  "puId": "56949",
+                  "puCode": "003",
+                  "puName": "BAURA"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comparisonWithSourceA": {
+        "sourceALgaCount": 44,
+        "liveLgaCount": 44,
+        "lgaCountMatches": true,
+        "matchedLgas": [
+          {
+            "lgaId": "370",
+            "liveName": "AJINGI",
+            "sourceAName": "AJINGI",
+            "matches": true
+          },
+          {
+            "lgaId": "371",
+            "liveName": "ALBASU",
+            "sourceAName": "ALBASU",
+            "matches": true
+          }
+        ]
+      }
+    },
+    {
+      "stateId": 33,
+      "stateName": "RIVERS",
+      "lgaEndpoint": "https://cvr.inecnigeria.org/PublicApi/lgas/1/Search?data[Search][state_id]=33",
+      "lgaProbe": {
+        "status": 200,
+        "success": true,
+        "error": null,
+        "countReturned": 23
+      },
+      "sampleLgas": [
+        {
+          "lgaId": "676",
+          "lgaCode": "01",
+          "lgaName": "ABUA-ODUAL",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=676",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 13,
+          "sampleWards": [
+            {
+              "wardId": "7754",
+              "wardCode": "01",
+              "wardName": "ABUA I",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=7754",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 37,
+              "samplePus": [
+                {
+                  "puId": "106359",
+                  "puCode": "001",
+                  "puName": "OGBEMA I, TOWN HALL"
+                },
+                {
+                  "puId": "106360",
+                  "puCode": "002",
+                  "puName": "OGBEMA II, C.P.S HALL"
+                },
+                {
+                  "puId": "106361",
+                  "puCode": "003",
+                  "puName": "OGBEMA III, C.P.S HALL"
+                }
+              ]
+            },
+            {
+              "wardId": "7755",
+              "wardCode": "02",
+              "wardName": "ABUA II",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=7755",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 10,
+              "samplePus": [
+                {
+                  "puId": "106388",
+                  "puCode": "001",
+                  "puName": "EFIBIRI TOWN HALL I"
+                },
+                {
+                  "puId": "106389",
+                  "puCode": "002",
+                  "puName": "EFIBIRI TOWN HALL II"
+                },
+                {
+                  "puId": "106390",
+                  "puCode": "003",
+                  "puName": "OKANA TOWN HALL, OMIMEGBO I"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lgaId": "677",
+          "lgaCode": "02",
+          "lgaName": "AHOADA EAST",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=677",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 13,
+          "sampleWards": [
+            {
+              "wardId": "7767",
+              "wardCode": "01",
+              "wardName": "AHOADA I",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=7767",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 10,
+              "samplePus": [
+                {
+                  "puId": "106540",
+                  "puCode": "001",
+                  "puName": "ODIGWE TOWN HALL (TOWN SQUARE I)"
+                },
+                {
+                  "puId": "106541",
+                  "puCode": "002",
+                  "puName": "NWABIRI TOWN HALL (TOWN SQUARE II)"
+                },
+                {
+                  "puId": "106542",
+                  "puCode": "003",
+                  "puName": "ORLUKWO I BY ECHIKWA STREET (TOWN SQUARE III)"
+                }
+              ]
+            },
+            {
+              "wardId": "7768",
+              "wardCode": "02",
+              "wardName": "AHOADA II",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=7768",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 7,
+              "samplePus": [
+                {
+                  "puId": "106550",
+                  "puCode": "001",
+                  "puName": "IGURU HALL, IGBU-OGBOR"
+                },
+                {
+                  "puId": "106551",
+                  "puCode": "002",
+                  "puName": "STATE SCHOOL, IGBU-OGBOR"
+                },
+                {
+                  "puId": "106552",
+                  "puCode": "003",
+                  "puName": "G. T. C ROAD"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comparisonWithSourceA": {
+        "sourceALgaCount": 23,
+        "liveLgaCount": 23,
+        "lgaCountMatches": true,
+        "matchedLgas": [
+          {
+            "lgaId": "676",
+            "liveName": "ABUA-ODUAL",
+            "sourceAName": "ABUA-ODUAL",
+            "matches": true
+          },
+          {
+            "lgaId": "677",
+            "liveName": "AHOADA EAST",
+            "sourceAName": "AHOADA EAST",
+            "matches": true
+          }
+        ]
+      }
+    },
+    {
+      "stateId": 4,
+      "stateName": "ANAMBRA",
+      "lgaEndpoint": "https://cvr.inecnigeria.org/PublicApi/lgas/1/Search?data[Search][state_id]=4",
+      "lgaProbe": {
+        "status": 200,
+        "success": true,
+        "error": null,
+        "countReturned": 21
+      },
+      "sampleLgas": [
+        {
+          "lgaId": "70",
+          "lgaCode": "01",
+          "lgaName": "AGUATA",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=70",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 20,
+          "sampleWards": [
+            {
+              "wardId": "740",
+              "wardCode": "01",
+              "wardName": "ACHINA   I",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=740",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 14,
+              "samplePus": [
+                {
+                  "puId": "8261",
+                  "puCode": "001",
+                  "puName": "ST. CHARLE'S SCHOOL"
+                },
+                {
+                  "puId": "8262",
+                  "puCode": "002",
+                  "puName": "EZIAMA SQUARE"
+                },
+                {
+                  "puId": "8263",
+                  "puCode": "003",
+                  "puName": "UGWUACHI SQUARE"
+                }
+              ]
+            },
+            {
+              "wardId": "741",
+              "wardCode": "02",
+              "wardName": "ACHINA  II",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=741",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 14,
+              "samplePus": [
+                {
+                  "puId": "8275",
+                  "puCode": "001",
+                  "puName": "PROGRESSIVE SCHOOL I"
+                },
+                {
+                  "puId": "8276",
+                  "puCode": "002",
+                  "puName": "UMUELEKE HALL I"
+                },
+                {
+                  "puId": "8277",
+                  "puCode": "003",
+                  "puName": "GIRLS SECONDARY SCHOOL I"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lgaId": "71",
+          "lgaCode": "02",
+          "lgaName": "AYAMELUM",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=71",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 11,
+          "sampleWards": [
+            {
+              "wardId": "760",
+              "wardCode": "01",
+              "wardName": "ANAKU",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=760",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 26,
+              "samplePus": [
+                {
+                  "puId": "8561",
+                  "puCode": "001",
+                  "puName": "OBUKWU SQUARE I"
+                },
+                {
+                  "puId": "8562",
+                  "puCode": "002",
+                  "puName": "OBUKWU SQUARE II"
+                },
+                {
+                  "puId": "8563",
+                  "puCode": "003",
+                  "puName": "ATAVA SQUARE I"
+                }
+              ]
+            },
+            {
+              "wardId": "761",
+              "wardCode": "02",
+              "wardName": "IFITE OGWARI  I",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=761",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 16,
+              "samplePus": [
+                {
+                  "puId": "8585",
+                  "puCode": "001",
+                  "puName": "C.P.S IFITE-OGWARI I"
+                },
+                {
+                  "puId": "8586",
+                  "puCode": "002",
+                  "puName": "C.PS. IFITE-OGWARI II"
+                },
+                {
+                  "puId": "8587",
+                  "puCode": "003",
+                  "puName": "C.P.S IFITE - OGWARI III"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comparisonWithSourceA": {
+        "sourceALgaCount": 21,
+        "liveLgaCount": 21,
+        "lgaCountMatches": true,
+        "matchedLgas": [
+          {
+            "lgaId": "70",
+            "liveName": "AGUATA",
+            "sourceAName": "AGUATA",
+            "matches": true
+          },
+          {
+            "lgaId": "71",
+            "liveName": "AYAMELUM",
+            "sourceAName": "AYAMELUM",
+            "matches": true
+          }
+        ]
+      }
+    },
+    {
+      "stateId": 8,
+      "stateName": "BORNO",
+      "lgaEndpoint": "https://cvr.inecnigeria.org/PublicApi/lgas/1/Search?data[Search][state_id]=8",
+      "lgaProbe": {
+        "status": 200,
+        "success": true,
+        "error": null,
+        "countReturned": 27
+      },
+      "sampleLgas": [
+        {
+          "lgaId": "142",
+          "lgaCode": "01",
+          "lgaName": "ABADAM",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=142",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 10,
+          "sampleWards": [
+            {
+              "wardId": "1659",
+              "wardCode": "01",
+              "wardName": "AREGE",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=1659",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 16,
+              "samplePus": [
+                {
+                  "puId": "22434",
+                  "puCode": "001",
+                  "puName": "AREGE PRI. SCH."
+                },
+                {
+                  "puId": "22435",
+                  "puCode": "002",
+                  "puName": "DOGON CHUKU BULAMARI I"
+                },
+                {
+                  "puId": "22436",
+                  "puCode": "003",
+                  "puName": "METELE PRI. SCH. I"
+                }
+              ]
+            },
+            {
+              "wardId": "1660",
+              "wardCode": "02",
+              "wardName": "BANOWA",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=1660",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 4,
+              "samplePus": [
+                {
+                  "puId": "22443",
+                  "puCode": "001",
+                  "puName": "BANOWA PRI. SCH."
+                },
+                {
+                  "puId": "22444",
+                  "puCode": "002",
+                  "puName": "GARERE PRI. SCH. I"
+                },
+                {
+                  "puId": "22445",
+                  "puCode": "003",
+                  "puName": "LIMBARI"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "lgaId": "143",
+          "lgaCode": "02",
+          "lgaName": "ASKIRA / UBA",
+          "wardEndpoint": "https://cvr.inecnigeria.org/PublicApi/wards/1/Search?data[Search][local_government_id]=143",
+          "status": 200,
+          "success": true,
+          "countWardsReturned": 13,
+          "sampleWards": [
+            {
+              "wardId": "1669",
+              "wardCode": "01",
+              "wardName": "ASKIRA EAST",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=1669",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 19,
+              "samplePus": [
+                {
+                  "puId": "22498",
+                  "puCode": "001",
+                  "puName": "ASKIRA CENTRAL"
+                },
+                {
+                  "puId": "22499",
+                  "puCode": "002",
+                  "puName": "KOFAR AUDU BABUR"
+                },
+                {
+                  "puId": "22500",
+                  "puCode": "003",
+                  "puName": "SADIQ ASKIRA I"
+                }
+              ]
+            },
+            {
+              "wardId": "1670",
+              "wardCode": "02",
+              "wardName": "CHUL / RUMIRGO",
+              "puEndpoint": "https://cvr.inecnigeria.org/PublicApi/pus/1/Search?data[Search][registration_area_id]=1670",
+              "status": 200,
+              "success": true,
+              "countPusReturned": 17,
+              "samplePus": [
+                {
+                  "puId": "22515",
+                  "puCode": "001",
+                  "puName": "RIBADU PRI. SCH."
+                },
+                {
+                  "puId": "22516",
+                  "puCode": "002",
+                  "puName": "CHUL PRI. SCH. I"
+                },
+                {
+                  "puId": "22517",
+                  "puCode": "003",
+                  "puName": "CHUL PRI. SCH. II"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comparisonWithSourceA": {
+        "sourceALgaCount": 27,
+        "liveLgaCount": 27,
+        "lgaCountMatches": true,
+        "matchedLgas": [
+          {
+            "lgaId": "142",
+            "liveName": "ABADAM",
+            "sourceAName": "ABADAM",
+            "matches": true
+          },
+          {
+            "lgaId": "143",
+            "liveName": "ASKIRA / UBA",
+            "sourceAName": "ASKIRA / UBA",
+            "matches": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{"code":"AB","name":"Abia","isActive":1}
+{"code":"AD","name":"Adamawa","isActive":1}
+{"code":"AK","name":"Akwa Ibom","isActive":1}
+{"code":"AN","name":"Anambra","isActive":1}
+{"code":"BA","name":"Bauchi","isActive":1}
+{"code":"BY","name":"Bayelsa","isActive":1}
+{"code":"BE","name":"Benue","isActive":1}
+{"code":"BO","name":"Borno","isActive":1}
+{"code":"CR","name":"Cross River","isActive":1}
+{"code":"DE","name":"Delta","isActive":1}
+{"code":"EB","name":"Ebonyi","isActive":1}
+{"code":"ED","name":"Edo","isActive":1}
+{"code":"EK","name":"Ekiti","isActive":1}
+{"code":"EN","name":"Enugu","isActive":1}
+{"code":"FC","name":"Federal Capital Territory","isActive":1}
+{"code":"GO","name":"Gombe","isActive":1}
+{"code":"IM","name":"Imo","isActive":1}
+{"code":"JI","name":"Jigawa","isActive":1}
+{"code":"KD","name":"Kaduna","isActive":1}
+{"code":"KN","name":"Kano","isActive":1}
+{"code":"KT","name":"Katsina","isActive":1}
+{"code":"KE","name":"Kebbi","isActive":1}
+{"code":"KO","name":"Kogi","isActive":1}
+{"code":"KW","name":"Kwara","isActive":1}
+{"code":"LA","name":"Lagos","isActive":1}
+{"code":"NA","name":"Nasarawa","isActive":1}
+{"code":"NI","name":"Niger","isActive":1}
+{"code":"OG","name":"Ogun","isActive":1}
+{"code":"ON","name":"Ondo","isActive":1}
+{"code":"OS","name":"Osun","isActive":1}
+{"code":"OY","name":"Oyo","isActive":1}
+{"code":"PL","name":"Plateau","isActive":1}
+{"code":"RI","name":"Rivers","isActive":1}
+{"code":"SO","name":"Sokoto","isActive":1}
+{"code":"TA","name":"Taraba","isActive":1}
+{"code":"YO","name":"Yobe","isActive":1}
+{"code":"ZA","name":"Zamfara","isActive":1}

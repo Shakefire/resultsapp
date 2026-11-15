@@ -1,0 +1,39 @@
+{
+  "name": "electoral-results-v2-backend",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Smart Electoral Results System V2 — Cloudflare Worker Backend",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node scripts/sync-types.mjs",
+    "geography:validate": "node scripts/validate-geography.mjs",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "db:generate": "node node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate:local": "wrangler d1 migrations apply electoral-results-v2 --local",
+    "db:migrate:remote": "wrangler d1 migrations apply electoral-results-v2 --remote",
+    "db:seed:local": "node scripts/seed.mjs --local",
+    "db:seed:remote": "node scripts/seed.mjs --remote"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^0.18.3",
+    "drizzle-orm": "^0.38.3",
+    "hono": "^4.6.14",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241127.0",
+    "better-sqlite3": "^11.8.1",
+    "drizzle-kit": "^0.30.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "wrangler": "^3.95.0"
+  }
+}

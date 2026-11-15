@@ -1,0 +1,96 @@
+{
+  "validatedAt": "2026-11-15T16:47:14.579Z",
+  "totalRules": 13,
+  "passedRules": 13,
+  "failedRules": 0,
+  "status": "ALL_RULES_PASSED",
+  "rules": [
+    {
+      "ruleNumber": 1,
+      "title": "State Count (Exactly 37 States/FCT)",
+      "passed": true,
+      "details": "Found: 37"
+    },
+    {
+      "ruleNumber": 2,
+      "title": "State Primary Key & Name Uniqueness",
+      "passed": true,
+      "details": "Unique Codes: 37/37, Unique Names: 37/37"
+    },
+    {
+      "ruleNumber": 3,
+      "title": "LGA Count (Exactly 774 LGAs nationwide)",
+      "passed": true,
+      "details": "Found: 774"
+    },
+    {
+      "ruleNumber": 4,
+      "title": "LGA Referential Integrity (Zero Orphan LGAs)",
+      "passed": true,
+      "details": "Orphan LGAs: 0"
+    },
+    {
+      "ruleNumber": 5,
+      "title": "LGA Code Uniqueness & Format (2 digits \"01\"-\"99\")",
+      "passed": true,
+      "details": "Duplicate PKs: 0, Invalid Format: 0"
+    },
+    {
+      "ruleNumber": 6,
+      "title": "Ward Count (Exactly 8,809 Official RAs nationwide)",
+      "passed": true,
+      "details": "Found: 8809 (target: 8,809)"
+    },
+    {
+      "ruleNumber": 7,
+      "title": "Ward Referential Integrity (Zero Orphan Wards)",
+      "passed": true,
+      "details": "Orphan Wards: 0"
+    },
+    {
+      "ruleNumber": 8,
+      "title": "Ward Code Uniqueness & Format (2 digits \"01\"-\"99\")",
+      "passed": true,
+      "details": "Duplicate PKs: 0, Invalid Format: 0"
+    },
+    {
+      "ruleNumber": 9,
+      "title": "Polling Unit Count (Exactly 176,846 Official Stations)",
+      "passed": true,
+      "details": "Found: 176846 (target: 176,846)"
+    },
+    {
+      "ruleNumber": 10,
+      "title": "Polling Unit Referential Integrity (Zero Orphan PUs)",
+      "passed": true,
+      "details": "Orphan PUs: 0"
+    },
+    {
+      "ruleNumber": 11,
+      "title": "Polling Unit Code Uniqueness & Format (3 digits \"001\"-\"999\")",
+      "passed": true,
+      "details": "Duplicate PKs: 0, Invalid Format: 0"
+    },
+    {
+      "ruleNumber": 12,
+      "title": "Delimitation Code Uniqueness & Formatting ({STATE}-{LGA}-{WARD}-{PU})",
+      "passed": true,
+      "details": "Duplicate Delim Codes: 0, Format Violations: 0"
+    },
+    {
+      "ruleNumber": 13,
+      "title": "Geocoding Quality & Bounding Box Audit",
+      "passed": true,
+      "details": "Geocoded: 163171 (92.27%), Null: 13675, Known Bounds Anomalies: 1"
+    }
+  ],
+  "summary": {
+    "states": 37,
+    "lgas": 774,
+    "wards": 8809,
+    "pollingUnits": 176846,
+    "geocodedPollingUnits": 163171,
+    "nullGeocodedPollingUnits": 13675,
+    "boundsAnomalies": 1
+  }
+}

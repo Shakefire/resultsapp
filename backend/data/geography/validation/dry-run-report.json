@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-11-15T16:29:01.261Z",
+  "environment": "Local Wrangler D1 (workerd SQLite)",
+  "preRemediationCounts": {
+    "states_count": 37,
+    "lgas_count": 774,
+    "wards_count": 125,
+    "pu_count": 238,
+    "parties_count": 18,
+    "users_count": 6,
+    "assignments_count": 6
+  },
+  "postRemediationTarget": {
+    "states": 37,
+    "lgas": 774,
+    "wards": 8809,
+    "pollingUnits": 176846,
+    "geocodedPollingUnits": 163171,
+    "nullGeocodedPollingUnits": 13675
+  },
+  "netDeltas": {
+    "states": {
+      "before": 37,
+      "after": 37,
+      "netChange": 0,
+      "action": "Preserve 37 states with ISO codes"
+    },
+    "lgas": {
+      "before": 774,
+      "after": 774,
+      "netChange": 0,
+      "action": "Standardize to 2-digit zero-padded codes (\"01\"-\"44\")"
+    },
+    "wards": {
+      "before": 125,
+      "after": 8809,
+      "netChange": 8684,
+      "action": "Prune 125 sample wards; populate complete 8,809 official RAs"
+    },
+    "pollingUnits": {
+      "before": 238,
+      "after": 176846,
+      "netChange": 176608,
+      "action": "Prune 238 sample PUs; populate complete 176,846 official stations"
+    }
+  },
+  "pilotBenchmark": {
+    "batchSize": 500,
+    "durationMs": 6239,
+    "throughputStmtsPerSec": 80
+  },
+  "foreignKeyViolations": 0,
+  "integrityStatus": "READY_FOR_RESEED",
+  "recommendedBatchSizeForRemote": 200,
+  "estimatedRemoteDurationSec": 261
+}

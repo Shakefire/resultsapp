@@ -1,0 +1,775 @@
+state_code,state_name,lga_code,lga_name,ward_count,pu_count
+"AB","Abia","01","ABA NORTH",12,503
+"AB","Abia","02","ABA SOUTH",12,518
+"AB","Abia","03","AROCHUKWU",11,183
+"AB","Abia","04","BENDE",13,214
+"AB","Abia","05","IKWUANO",10,143
+"AB","Abia","06","ISIALA NGWA NORTH",10,185
+"AB","Abia","07","ISIALA NGWA SOUTH",10,194
+"AB","Abia","08","ISUIKWUATO",10,149
+"AB","Abia","09","OBINGWA",11,312
+"AB","Abia","10","OHAFIA",11,282
+"AB","Abia","11","OSISIOMA",10,301
+"AB","Abia","12","UGWUNAGBO",10,160
+"AB","Abia","14","UKWA  WEST",10,129
+"AB","Abia","13","UKWA EAST",10,85
+"AB","Abia","17","UMU - NNEOCHI",12,153
+"AB","Abia","16","UMUAHIA  SOUTH",10,173
+"AB","Abia","15","UMUAHIA NORTH",12,378
+"AD","Adamawa","01","DEMSA",10,177
+"AD","Adamawa","02","FUFORE",11,274
+"AD","Adamawa","03","GANYE",10,198
+"AD","Adamawa","04","GIREI",10,152
+"AD","Adamawa","05","GOMBI",10,180
+"AD","Adamawa","06","GUYUK",10,150
+"AD","Adamawa","07","HONG",12,225
+"AD","Adamawa","08","JADA",11,215
+"AD","Adamawa","09","LAMURDE",10,152
+"AD","Adamawa","10","MADAGALI",10,160
+"AD","Adamawa","11","MAIHA",10,122
+"AD","Adamawa","12","MAYO - BELWA",12,206
+"AD","Adamawa","13","MICHIKA",16,223
+"AD","Adamawa","14","MUBI NORTH",11,276
+"AD","Adamawa","15","MUBI SOUTH",10,143
+"AD","Adamawa","16","NUMAN",10,170
+"AD","Adamawa","17","SHELLENG",10,124
+"AD","Adamawa","18","SONG",11,207
+"AD","Adamawa","19","TOUNGO",10,101
+"AD","Adamawa","20","YOLA NORTH",11,377
+"AD","Adamawa","21","YOLA SOUTH",11,272
+"AK","Akwa Ibom","01","ABAK",11,186
+"AK","Akwa Ibom","02","EASTERN OBOLO",10,57
+"AK","Akwa Ibom","03","EKET",11,203
+"AK","Akwa Ibom","04","ESIT EKET (UQUO)",10,95
+"AK","Akwa Ibom","05","ESSIEN UDIM",11,219
+"AK","Akwa Ibom","06","ETIM EKPO",10,111
+"AK","Akwa Ibom","07","ETINAN",11,146
+"AK","Akwa Ibom","08","IBENO",10,71
+"AK","Akwa Ibom","09","IBESIKPO ASUTAN",10,180
+"AK","Akwa Ibom","10","IBIONO IBOM",11,199
+"AK","Akwa Ibom","11","IKA",10,79
+"AK","Akwa Ibom","12","IKONO",11,168
+"AK","Akwa Ibom","13","IKOT ABASI",10,111
+"AK","Akwa Ibom","14","IKOT EKPENE",11,171
+"AK","Akwa Ibom","15","INI",10,113
+"AK","Akwa Ibom","16","ITU",10,140
+"AK","Akwa Ibom","17","MBO",10,100
+"AK","Akwa Ibom","18","MKPAT ENIN",14,145
+"AK","Akwa Ibom","19","NSIT ATAI",10,85
+"AK","Akwa Ibom","20","NSIT IBOM",10,114
+"AK","Akwa Ibom","21","NSIT UBIUM",10,117
+"AK","Akwa Ibom","22","OBOT AKARA",10,105
+"AK","Akwa Ibom","23","OKOBO",10,112
+"AK","Akwa Ibom","24","ONNA",12,142
+"AK","Akwa Ibom","25","ORON",10,105
+"AK","Akwa Ibom","26","ORUK ANAM",13,221
+"AK","Akwa Ibom","27","UDUNG UKO",10,61
+"AK","Akwa Ibom","28","UKANAFUN",11,134
+"AK","Akwa Ibom","29","URUAN",11,166
+"AK","Akwa Ibom","30","URUE OFFONG/ORUKO",10,73
+"AK","Akwa Ibom","31","UYO",11,424
+"AN","Anambra","01","AGUATA",20,342
+"AN","Anambra","03","ANAMBRA EAST",15,241
+"AN","Anambra","04","ANAMBRA WEST",10,164
+"AN","Anambra","05","ANAOCHA",19,320
+"AN","Anambra","06","AWKA NORTH",14,150
+"AN","Anambra","07","AWKA SOUTH",20,390
+"AN","Anambra","02","AYAMELUM",11,191
+"AN","Anambra","08","DUNUKOFIA",14,165
+"AN","Anambra","09","EKWUSIGO",12,193
+"AN","Anambra","10","IDEMILI NORTH",12,467
+"AN","Anambra","11","IDEMILI-SOUTH",12,243
+"AN","Anambra","12","IHIALA",20,323
+"AN","Anambra","13","NJIKOKA",18,231
+"AN","Anambra","14","NNEWI NORTH",10,318
+"AN","Anambra","15","NNEWI SOUTH",20,297
+"AN","Anambra","16","OGBARU",16,383
+"AN","Anambra","18","ONITSHA -SOUTH",17,321
+"AN","Anambra","17","ONITSHA-NORTH",15,313
+"AN","Anambra","20","ORUMBA  SOUTH",18,208
+"AN","Anambra","19","ORUMBA NORTH",18,253
+"AN","Anambra","21","OYI",15,207
+"BA","Bauchi","01","ALKALERI",11,300
+"BA","Bauchi","02","BAUCHI",12,894
+"BA","Bauchi","03","BOGORO",10,119
+"BA","Bauchi","04","DAMBAM",10,163
+"BA","Bauchi","05","DARAZO",11,270
+"BA","Bauchi","06","DASS",10,116
+"BA","Bauchi","07","GAMAWA",11,289
+"BA","Bauchi","08","GANJUWA",11,253
+"BA","Bauchi","09","GIADE",10,145
+"BA","Bauchi","10","ITAS/GADAU",10,235
+"BA","Bauchi","11","JAMA'ARE",10,133
+"BA","Bauchi","12","KATAGUM",11,364
+"BA","Bauchi","13","KIRFI",10,154
+"BA","Bauchi","14","MISAU",10,256
+"BA","Bauchi","15","NINGI",11,371
+"BA","Bauchi","16","SHIRA",11,249
+"BA","Bauchi","17","TAFAWA BALEWA",11,286
+"BA","Bauchi","18","TORO",11,423
+"BA","Bauchi","19","WARJI",10,142
+"BA","Bauchi","20","ZAKI",11,261
+"BY","Bayelsa","01","BRASS",10,172
+"BY","Bayelsa","02","EKEREMOR",12,258
+"BY","Bayelsa","03","KOLOKUMA/OPOKUMA",11,148
+"BY","Bayelsa","04","NEMBE",13,228
+"BY","Bayelsa","05","OGBIA",13,301
+"BY","Bayelsa","06","SAGBAMA",14,244
+"BY","Bayelsa","07","SOUTHERN IJAW",17,466
+"BY","Bayelsa","08","YENAGOA",15,427
+"BE","Benue","01","ADO",10,157
+"BE","Benue","02","AGATU",10,112
+"BE","Benue","03","APA",11,124
+"BE","Benue","04","BURUKU",13,240
+"BE","Benue","05","GBOKO",17,475
+"BE","Benue","06","GUMA",10,200
+"BE","Benue","07","GWER EAST",14,189
+"BE","Benue","08","GWER WEST",15,123
+"BE","Benue","09","KATSINA-ALA",12,296
+"BE","Benue","10","KONSHISHA",11,254
+"BE","Benue","11","KWANDE",15,339
+"BE","Benue","12","LOGO",10,184
+"BE","Benue","13","MAKURDI",11,562
+"BE","Benue","14","OBI",12,120
+"BE","Benue","15","OGBADIBO",13,142
+"BE","Benue","17","OHIMINI",10,87
+"BE","Benue","16","OJU",11,204
+"BE","Benue","18","OKPOKWU",12,147
+"BE","Benue","19","OTUKPO",13,280
+"BE","Benue","20","TARKA",10,96
+"BE","Benue","21","UKUM",13,272
+"BE","Benue","22","USHONGO",11,213
+"BE","Benue","23","VANDEIKYA",12,286
+"BO","Borno","01","ABADAM",10,93
+"BO","Borno","02","ASKIRA / UBA",13,260
+"BO","Borno","03","BAMA",14,318
+"BO","Borno","04","BAYO",10,95
+"BO","Borno","05","BIU",11,270
+"BO","Borno","06","CHIBOK",11,118
+"BO","Borno","07","DAMBOA",10,189
+"BO","Borno","08","DIKWA",10,107
+"BO","Borno","09","GUBIO",10,121
+"BO","Borno","10","GUZAMALA",10,87
+"BO","Borno","11","GWOZA",13,304
+"BO","Borno","12","HAWUL",12,215
+"BO","Borno","13","JERE",12,386
+"BO","Borno","14","KAGA",15,109
+"BO","Borno","15","KALA BALGE",10,100
+"BO","Borno","16","KONDUGA",11,230
+"BO","Borno","17","KUKAWA",10,131
+"BO","Borno","18","KWAYA / KUSAR",10,105
+"BO","Borno","19","MAFA",12,127
+"BO","Borno","20","MAGUMERI",13,99
+"BO","Borno","21","MAIDUGURI M. C.",15,886
+"BO","Borno","22","MARTE",13,135
+"BO","Borno","23","MOBBAR",10,98
+"BO","Borno","24","MONGUNO",12,109
+"BO","Borno","25","NGALA",12,141
+"BO","Borno","26","NGANZAI",12,94
+"BO","Borno","27","SHANI",11,144
+"CR","Cross River","01","ABI",10,120
+"CR","Cross River","02","AKAMKPA",10,195
+"CR","Cross River","03","AKPABUYO",10,145
+"CR","Cross River","04","BAKASSI",10,70
+"CR","Cross River","05","BEKWARRA",10,127
+"CR","Cross River","06","BIASE",11,152
+"CR","Cross River","07","BOKI",11,205
+"CR","Cross River","08","CALABAR MUNICIPALITY",10,334
+"CR","Cross River","09","CALABAR SOUTH",12,301
+"CR","Cross River","10","ETUNG",10,83
+"CR","Cross River","11","IKOM",11,221
+"CR","Cross River","12","OBANLIKU",10,88
+"CR","Cross River","13","OBUBRA",11,226
+"CR","Cross River","14","OBUDU",10,255
+"CR","Cross River","15","ODUKPANI",13,160
+"CR","Cross River","16","OGOJA",10,178
+"CR","Cross River","17","YAKURR",13,195
+"CR","Cross River","18","YALA",11,226
+"DE","Delta","02","ANIOCHA - SOUTH",11,190
+"DE","Delta","01","ANIOCHA NORTH",10,153
+"DE","Delta","03","BOMADI",10,192
+"DE","Delta","04","BURUTU",11,233
+"DE","Delta","05","ETHIOPE  EAST",11,220
+"DE","Delta","06","ETHIOPE  WEST",11,220
+"DE","Delta","08","IKA - SOUTH",12,169
+"DE","Delta","07","IKA NORTH- EAST",14,238
+"DE","Delta","09","ISOKO NORTH",13,264
+"DE","Delta","10","ISOKO SOUTH",11,257
+"DE","Delta","11","NDOKWA EAST",10,158
+"DE","Delta","12","NDOKWA WEST",10,203
+"DE","Delta","13","OKPE",10,236
+"DE","Delta","14","OSHIMILI - NORTH",10,165
+"DE","Delta","15","OSHIMILI - SOUTH",11,319
+"DE","Delta","16","PATANI",10,99
+"DE","Delta","17","SAPELE",11,268
+"DE","Delta","18","UDU",10,265
+"DE","Delta","19","UGHELLI NORTH",11,400
+"DE","Delta","20","UGHELLI SOUTH",11,244
+"DE","Delta","21","UKWUANI",10,168
+"DE","Delta","22","UVWIE",10,327
+"DE","Delta","23","WARRI  NORTH",10,192
+"DE","Delta","24","WARRI SOUTH",12,351
+"DE","Delta","25","WARRI SOUTH  WEST",10,332
+"EB","Ebonyi","01","ABAKALIKI",14,297
+"EB","Ebonyi","03","AFIKPO  SOUTH",11,160
+"EB","Ebonyi","02","AFIKPO NORTH",12,199
+"EB","Ebonyi","04","EBONYI",13,229
+"EB","Ebonyi","05","EZZA NORTH",11,207
+"EB","Ebonyi","06","EZZA SOUTH",11,189
+"EB","Ebonyi","07","IKWO",20,308
+"EB","Ebonyi","08","ISHIELU",16,243
+"EB","Ebonyi","09","IVO",11,124
+"EB","Ebonyi","10","IZZI",14,299
+"EB","Ebonyi","11","OHAOZARA",11,170
+"EB","Ebonyi","12","OHAUKWU",15,304
+"EB","Ebonyi","13","ONICHA",12,217
+"ED","Edo","01","AKOKO EDO",10,241
+"ED","Edo","02","EGOR",10,436
+"ED","Edo","03","ESAN CENTRAL",10,117
+"ED","Edo","04","ESAN NORTH EAST",11,172
+"ED","Edo","05","ESAN SOUTH EAST",10,160
+"ED","Edo","06","ESAN WEST",10,200
+"ED","Edo","09","ETSAKO  WEST",12,322
+"ED","Edo","07","ETSAKO CENTRAL",10,104
+"ED","Edo","08","ETSAKO EAST",10,166
+"ED","Edo","10","IGUEBEN",10,95
+"ED","Edo","11","IKPOBA/OKHA",10,641
+"ED","Edo","12","OREDO",12,619
+"ED","Edo","13","ORHIONMWON",12,265
+"ED","Edo","14","OVIA NORTH EAST",13,292
+"ED","Edo","15","OVIA SOUTH WEST",10,195
+"ED","Edo","16","OWAN EAST",11,189
+"ED","Edo","17","OWAN WEST",11,151
+"ED","Edo","18","UHUNMWODE",10,154
+"EK","Ekiti","01","ADO EKITI",13,344
+"EK","Ekiti","07","AIYEKIRE",10,115
+"EK","Ekiti","02","EFON",10,119
+"EK","Ekiti","03","EKITI EAST",12,112
+"EK","Ekiti","05","EKITI SOUTH WEST",11,188
+"EK","Ekiti","04","EKITI WEST",11,184
+"EK","Ekiti","06","EMURE",10,94
+"EK","Ekiti","08","IDO / OSI",11,144
+"EK","Ekiti","09","IJERO",12,145
+"EK","Ekiti","10","IKERE",11,125
+"EK","Ekiti","11","IKOLE",12,189
+"EK","Ekiti","12","ILEJEMEJE",10,91
+"EK","Ekiti","13","IREPODUN / IFELODUN",11,174
+"EK","Ekiti","14","ISE / ORUN",10,114
+"EK","Ekiti","15","MOBA",11,116
+"EK","Ekiti","16","OYE",12,191
+"EN","Enugu","01","ANINRI",10,153
+"EN","Enugu","02","AWGU",11,240
+"EN","Enugu","03","ENUGU EAST",12,386
+"EN","Enugu","04","ENUGU NORTH",13,393
+"EN","Enugu","05","ENUGU SOUTH",13,321
+"EN","Enugu","06","EZEAGU",20,180
+"EN","Enugu","07","IGBO ETITI",20,201
+"EN","Enugu","08","IGBO EZE NORTH",20,266
+"EN","Enugu","09","IGBO EZE SOUTH",16,213
+"EN","Enugu","10","ISI UZO",11,159
+"EN","Enugu","11","NKANU EAST",14,164
+"EN","Enugu","12","NKANU WEST",14,207
+"EN","Enugu","13","NSUKKA",20,397
+"EN","Enugu","14","OJI-RIVER",20,175
+"EN","Enugu","15","UDENU",10,265
+"EN","Enugu","16","UDI",20,279
+"EN","Enugu","17","UZO-UWANI",16,146
+"FC","Federal Capital Territory","01","ABAJI",10,135
+"FC","Federal Capital Territory","02","BWARI",10,485
+"FC","Federal Capital Territory","03","GWAGWALADA",10,338
+"FC","Federal Capital Territory","04","KUJE",10,262
+"FC","Federal Capital Territory","05","KWALI",10,201
+"FC","Federal Capital Territory","06","MUNICIPAL",12,1401
+"GO","Gombe","01","AKKO",11,468
+"GO","Gombe","02","BALANGA",10,254
+"GO","Gombe","03","BILLIRI",10,202
+"GO","Gombe","04","DUKKU",11,260
+"GO","Gombe","05","FUNAKAYE",10,258
+"GO","Gombe","06","GOMBE",11,408
+"GO","Gombe","07","KALTUNGO",10,247
+"GO","Gombe","08","KWAMI",10,237
+"GO","Gombe","09","NAFADA",10,131
+"GO","Gombe","10","SHONGOM",10,122
+"GO","Gombe","11","YALMALTU/ DEBA",11,401
+"IM","Imo","01","ABOH MBAISE",12,212
+"IM","Imo","02","AHIAZU MBAISE",12,185
+"IM","Imo","03","EHIME MBANO",11,154
+"IM","Imo","04","EZINIHITTE MBAISE",12,175
+"IM","Imo","05","IDEATO NORTH",14,196
+"IM","Imo","06","IDEATO SOUTH",13,152
+"IM","Imo","07","IHITTE UBOMA",10,117
+"IM","Imo","08","IKEDURU",12,227
+"IM","Imo","09","ISIALA MBANO",12,196
+"IM","Imo","10","ISU",11,123
+"IM","Imo","11","MBAITOLI",12,287
+"IM","Imo","12","NGOR OKPALA",11,193
+"IM","Imo","13","NJABA",11,134
+"IM","Imo","14","NKWERRE",10,131
+"IM","Imo","15","NWANGELE",11,113
+"IM","Imo","16","OBOWO",10,128
+"IM","Imo","17","OGUTA",11,184
+"IM","Imo","18","OHAJI EGBEMA",12,210
+"IM","Imo","19","OKIGWE",11,154
+"IM","Imo","20","ONUIMO",10,97
+"IM","Imo","21","ORLU",13,209
+"IM","Imo","22","ORSU",11,137
+"IM","Imo","23","ORU EAST",10,171
+"IM","Imo","24","ORU WEST",10,147
+"IM","Imo","25","OWERRI MUNICIPAL",11,239
+"IM","Imo","26","OWERRI NORTH",12,236
+"IM","Imo","27","OWERRI WEST",10,251
+"JI","Jigawa","01","AUYO",10,137
+"JI","Jigawa","02","BABURA",11,214
+"JI","Jigawa","03","BIRNIN KUDU",11,322
+"JI","Jigawa","04","BIRNIWA",11,148
+"JI","Jigawa","05","BUJI",10,117
+"JI","Jigawa","06","DUTSE",11,267
+"JI","Jigawa","08","GAGARAWA",10,89
+"JI","Jigawa","07","GARKI",11,172
+"JI","Jigawa","09","GUMEL",11,103
+"JI","Jigawa","10","GURI",10,113
+"JI","Jigawa","11","GWARAM",11,298
+"JI","Jigawa","12","GWIWA",11,112
+"JI","Jigawa","13","HADEJIA",11,138
+"JI","Jigawa","14","JAHUN",11,232
+"JI","Jigawa","15","KAFIN HAUSA",11,239
+"JI","Jigawa","16","KAUGAMA",11,161
+"JI","Jigawa","17","KAZAURE",11,144
+"JI","Jigawa","18","KIRIKA SAMMA",10,149
+"JI","Jigawa","19","KIYAWA",11,188
+"JI","Jigawa","20","MAIGATARI",11,161
+"JI","Jigawa","21","MALAM MADORI",11,154
+"JI","Jigawa","22","MIGA",10,113
+"JI","Jigawa","23","RINGIM",10,240
+"JI","Jigawa","24","RONI",11,110
+"JI","Jigawa","25","SULE-TANKARKAR",10,167
+"JI","Jigawa","26","TAURA",10,157
+"JI","Jigawa","27","YANKWASHI",10,77
+"KD","Kaduna","01","BIRNIN GWARI",11,263
+"KD","Kaduna","02","CHIKUN",12,543
+"KD","Kaduna","03","GIWA",11,262
+"KD","Kaduna","04","IGABI",12,600
+"KD","Kaduna","05","IKARA",10,251
+"KD","Kaduna","06","JABA",10,132
+"KD","Kaduna","07","JEMA'A",12,325
+"KD","Kaduna","08","KACHIA",12,317
+"KD","Kaduna","09","KADUNA NORTH",12,704
+"KD","Kaduna","10","KADUNA SOUTH",13,796
+"KD","Kaduna","11","KAGARKO",10,222
+"KD","Kaduna","12","KAJURU",10,188
+"KD","Kaduna","13","KAURA",10,186
+"KD","Kaduna","14","KAURU",11,243
+"KD","Kaduna","15","KUBAU",11,310
+"KD","Kaduna","16","KUDAN",10,193
+"KD","Kaduna","17","LERE",11,457
+"KD","Kaduna","18","MAKARFI",10,208
+"KD","Kaduna","19","SABON GARI",11,398
+"KD","Kaduna","20","SANGA",11,195
+"KD","Kaduna","21","SOBA",11,298
+"KD","Kaduna","22","ZANGON KATAF",11,337
+"KD","Kaduna","23","ZARIA",13,584
+"KN","Kano","01","AJINGI",10,175
+"KN","Kano","02","ALBASU",10,185
+"KN","Kano","03","BAGWAI",10,186
+"KN","Kano","04","BEBEJI",14,161
+"KN","Kano","05","BICHI",11,277
+"KN","Kano","06","BUNKURE",10,183
+"KN","Kano","07","DALA",12,668
+"KN","Kano","08","DANBATA",10,237
+"KN","Kano","09","DAWAKI KUDU",15,303
+"KN","Kano","10","DAWAKI TOFA",11,224
+"KN","Kano","11","DOGUWA",10,149
+"KN","Kano","12","FAGGE",10,521
+"KN","Kano","13","GABASAWA",11,164
+"KN","Kano","14","GARKO",10,190
+"KN","Kano","15","GARUN MALAM",10,151
+"KN","Kano","16","GAYA",10,206
+"KN","Kano","17","GEZAWA",11,229
+"KN","Kano","18","GWALE",10,450
+"KN","Kano","19","GWARZO",10,210
+"KN","Kano","20","KABO",10,188
+"KN","Kano","21","KANO MUNICIPAL",13,630
+"KN","Kano","22","KARAYE",10,169
+"KN","Kano","23","KIBIYA",10,149
+"KN","Kano","24","KIRU",15,246
+"KN","Kano","25","KUMBOTSO",11,410
+"KN","Kano","26","KUNCHI",10,142
+"KN","Kano","27","KURA",10,217
+"KN","Kano","28","MADOBI",12,171
+"KN","Kano","29","MAKODA",11,145
+"KN","Kano","30","MINJIBIR",11,172
+"KN","Kano","31","NASARAWA",11,817
+"KN","Kano","32","RANO",10,165
+"KN","Kano","33","RIMIN GADO",12,136
+"KN","Kano","34","ROGO",10,220
+"KN","Kano","35","SHANONO",10,151
+"KN","Kano","36","SUMAILA",11,221
+"KN","Kano","37","TAKAI",10,251
+"KN","Kano","38","TARAUNI",10,425
+"KN","Kano","39","TOFA",15,147
+"KN","Kano","40","TSANYAWA",10,157
+"KN","Kano","41","TUDUN WADA",11,281
+"KN","Kano","42","UNGOGO",11,384
+"KN","Kano","43","WARAWA",15,143
+"KN","Kano","44","WUDIL",10,216
+"KT","Katsina","01","BAKORI",11,242
+"KT","Katsina","02","BATAGARAWA",10,186
+"KT","Katsina","03","BATSARI",11,219
+"KT","Katsina","04","BAURE",12,212
+"KT","Katsina","05","BINDAWA",11,169
+"KT","Katsina","06","CHARANCHI",10,141
+"KT","Katsina","09","DAN MUSA",11,165
+"KT","Katsina","07","DANDUME",11,177
+"KT","Katsina","08","DANJA",10,192
+"KT","Katsina","10","DAURA",11,185
+"KT","Katsina","11","DUTSI",10,118
+"KT","Katsina","12","DUTSIN-MA",11,209
+"KT","Katsina","13","FASKARI",10,231
+"KT","Katsina","14","FUNTUA",11,298
+"KT","Katsina","15","INGAWA",11,170
+"KT","Katsina","16","JIBIA",11,203
+"KT","Katsina","17","KAFUR",10,270
+"KT","Katsina","18","KAITA",10,149
+"KT","Katsina","19","KANKARA",11,256
+"KT","Katsina","20","KANKIA",10,157
+"KT","Katsina","21","KATSINA",12,501
+"KT","Katsina","22","KURFI",10,140
+"KT","Katsina","23","KUSADA",10,114
+"KT","Katsina","24","MAI'ADUA",10,186
+"KT","Katsina","25","MALUFASHI",12,325
+"KT","Katsina","26","MANI",11,207
+"KT","Katsina","27","MASHI",11,186
+"KT","Katsina","28","MATAZU",10,132
+"KT","Katsina","29","MUSAWA",11,161
+"KT","Katsina","30","RIMI",10,178
+"KT","Katsina","31","SABUWA",10,125
+"KT","Katsina","32","SAFANA",10,168
+"KT","Katsina","33","SANDAMU",11,145
+"KT","Katsina","34","ZANGO",10,135
+"KE","Kebbi","01","ALIERO",10,92
+"KE","Kebbi","02","AREWA",11,214
+"KE","Kebbi","03","ARGUNGU",11,246
+"KE","Kebbi","04","AUGIE",10,141
+"KE","Kebbi","05","BAGUDO",11,226
+"KE","Kebbi","06","BIRNIN KEBBI",15,385
+"KE","Kebbi","07","BUNZA",10,141
+"KE","Kebbi","08","DANDI",11,190
+"KE","Kebbi","09","FAKAI",10,109
+"KE","Kebbi","10","GWANDU",10,156
+"KE","Kebbi","11","JEGA",11,232
+"KE","Kebbi","12","KALGO",10,104
+"KE","Kebbi","13","KOKO/BESSE",12,191
+"KE","Kebbi","14","MAIYAMA",11,172
+"KE","Kebbi","15","NGASKI",10,128
+"KE","Kebbi","16","SAKABA",10,98
+"KE","Kebbi","17","SHANGA",10,144
+"KE","Kebbi","18","SURU",11,207
+"KE","Kebbi","19","WASAGU/DANKO",11,229
+"KE","Kebbi","20","YAURI",10,138
+"KE","Kebbi","21","ZURU",10,200
+"KO","Kogi","01","ADAVI",11,217
+"KO","Kogi","02","AJAOKUTA",14,146
+"KO","Kogi","03","ANKPA",13,292
+"KO","Kogi","04","BASSA",10,130
+"KO","Kogi","05","DEKINA",12,352
+"KO","Kogi","06","IBAJI",10,174
+"KO","Kogi","07","IDAH",10,120
+"KO","Kogi","08","IGALAMELA/ODOLU",10,140
+"KO","Kogi","09","IJUMU",15,121
+"KO","Kogi","10","KABBA/BUNU",15,156
+"KO","Kogi","11","KOGI . K. K.",11,105
+"KO","Kogi","12","LOKOJA",10,273
+"KO","Kogi","13","MOPA MORO",10,53
+"KO","Kogi","14","OFU",11,184
+"KO","Kogi","15","OGORI MANGOGO",10,67
+"KO","Kogi","16","OKEHI",11,188
+"KO","Kogi","17","OKENE",11,284
+"KO","Kogi","18","OLAMABORO",10,174
+"KO","Kogi","19","OMALA",11,148
+"KO","Kogi","20","YAGBA EAST",10,82
+"KO","Kogi","21","YAGBA WEST",14,102
+"KW","Kwara","01","ASA",17,145
+"KW","Kwara","02","BARUTEN",11,230
+"KW","Kwara","03","EDU",10,175
+"KW","Kwara","04","EKITI",10,76
+"KW","Kwara","05","IFELODUN",18,236
+"KW","Kwara","06","ILORIN EAST",12,320
+"KW","Kwara","07","ILORIN-SOUTH",11,275
+"KW","Kwara","08","ILORIN-WEST",12,464
+"KW","Kwara","09","IREPODUN",11,158
+"KW","Kwara","10","ISIN",11,80
+"KW","Kwara","11","KAIAMA",10,124
+"KW","Kwara","12","MORO",17,142
+"KW","Kwara","13","OFFA",12,173
+"KW","Kwara","14","OKE - ERO",10,76
+"KW","Kwara","15","OYUN",11,108
+"KW","Kwara","16","PATIGI",10,105
+"LA","Lagos","01","AGEGE",11,696
+"LA","Lagos","02","AJEROMI/IFELODUN",11,734
+"LA","Lagos","03","ALIMOSHO",11,1545
+"LA","Lagos","04","AMUWO-ODOFIN",11,637
+"LA","Lagos","05","APAPA",10,374
+"LA","Lagos","06","BADAGRY",11,412
+"LA","Lagos","07","EPE",19,374
+"LA","Lagos","08","ETI-OSA",10,725
+"LA","Lagos","09","IBEJU/LEKKI",11,227
+"LA","Lagos","10","IFAKO-IJAYE",11,761
+"LA","Lagos","11","IKEJA",10,667
+"LA","Lagos","12","IKORODU",19,682
+"LA","Lagos","13","KOSOFE",10,899
+"LA","Lagos","14","LAGOS ISLAND",19,389
+"LA","Lagos","15","LAGOS MAINLAND",11,493
+"LA","Lagos","16","MUSHIN",14,865
+"LA","Lagos","17","OJO",11,582
+"LA","Lagos","18","OSHODI/ISOLO",11,890
+"LA","Lagos","19","SOMOLU",12,616
+"LA","Lagos","20","SURULERE",12,757
+"NA","Nasarawa","01","AKWANGA",11,206
+"NA","Nasarawa","02","AWE",10,165
+"NA","Nasarawa","03","DOMA",10,214
+"NA","Nasarawa","04","KARU",11,516
+"NA","Nasarawa","05","KEANA",10,114
+"NA","Nasarawa","06","KEFFI",10,215
+"NA","Nasarawa","07","KOKONA",11,194
+"NA","Nasarawa","08","LAFIA",13,497
+"NA","Nasarawa","09","NASARAWA",15,303
+"NA","Nasarawa","10","NASARAWA EGGON",14,255
+"NA","Nasarawa","11","OBI",10,251
+"NA","Nasarawa","12","TOTO",12,204
+"NA","Nasarawa","13","WAMBA",10,122
+"NI","Niger","01","AGAIE",11,164
+"NI","Niger","02","AGWARA",10,70
+"NI","Niger","03","BIDA",14,270
+"NI","Niger","04","BORGU",10,208
+"NI","Niger","05","BOSSO",10,249
+"NI","Niger","06","CHANCHAGA",11,379
+"NI","Niger","07","EDATTI",10,119
+"NI","Niger","08","GBAKO",10,156
+"NI","Niger","09","GURARA",10,150
+"NI","Niger","10","KATCHA",10,149
+"NI","Niger","11","KONTAGORA",13,248
+"NI","Niger","12","LAPAI",10,193
+"NI","Niger","13","LAVUN",12,223
+"NI","Niger","14","MAGAMA",11,189
+"NI","Niger","15","MARIGA",11,214
+"NI","Niger","16","MASHEGU",10,205
+"NI","Niger","17","MOKWA",11,187
+"NI","Niger","18","MUNYA",11,119
+"NI","Niger","19","PAIKORO",11,232
+"NI","Niger","20","RAFI",11,219
+"NI","Niger","21","RIJAU",11,178
+"NI","Niger","22","SHIRORO",15,257
+"NI","Niger","23","SULEJA",10,277
+"NI","Niger","24","TAFA",10,171
+"NI","Niger","25","WUSHISHI",11,124
+"OG","Ogun","01","ABEOKUTA NORTH",16,338
+"OG","Ogun","02","ABEOKUTA SOUTH",15,445
+"OG","Ogun","03","ADO ODO-OTA",16,655
+"OG","Ogun","04","EGBADO NORTH",11,251
+"OG","Ogun","05","EGBADO SOUTH",10,257
+"OG","Ogun","06","EWEKORO",10,188
+"OG","Ogun","07","IFO",11,448
+"OG","Ogun","08","IJEBU EAST",11,154
+"OG","Ogun","09","IJEBU NORTH",11,268
+"OG","Ogun","10","IJEBU NORTH EAST",10,111
+"OG","Ogun","11","IJEBU ODE",11,161
+"OG","Ogun","12","IKENNE",10,126
+"OG","Ogun","13","IMEKO/AFON",10,132
+"OG","Ogun","14","IPOKIA",12,262
+"OG","Ogun","15","OBAFEMI/OWODE",12,329
+"OG","Ogun","16","ODEDA",10,182
+"OG","Ogun","17","ODOGBOLU",15,178
+"OG","Ogun","18","OGUN WATER SIDE",10,126
+"OG","Ogun","19","REMO NORTH",10,132
+"OG","Ogun","20","SAGAMU",15,299
+"ON","Ondo","01","AKOKO NORTH EAST",13,159
+"ON","Ondo","02","AKOKO NORTH WEST",10,170
+"ON","Ondo","03","AKOKO SOUTH EAST",11,80
+"ON","Ondo","04","AKOKO SOUTH WEST",15,199
+"ON","Ondo","05","AKURE NORTH",12,157
+"ON","Ondo","06","AKURE SOUTH",11,596
+"ON","Ondo","07","ESE-ODO",10,143
+"ON","Ondo","08","IDANRE",10,166
+"ON","Ondo","09","IFEDORE",10,169
+"ON","Ondo","10","ILAJE",12,292
+"ON","Ondo","11","ILEOLUJI/OKEIGBO",10,191
+"ON","Ondo","12","IRELE",10,155
+"ON","Ondo","13","ODIGBO",11,304
+"ON","Ondo","14","OKITIPUPA",13,269
+"ON","Ondo","15","ONDO EAST",10,106
+"ON","Ondo","16","ONDO WEST",12,361
+"ON","Ondo","17","OSE",12,141
+"ON","Ondo","18","OWO",11,275
+"OS","Osun","01","ATAKUMOSA EAST",10,77
+"OS","Osun","02","ATAKUMOSA WEST",11,76
+"OS","Osun","03","AYEDAADE",11,150
+"OS","Osun","04","AYEDIRE",10,67
+"OS","Osun","05","BOLUWADURO",10,74
+"OS","Osun","06","BORIPE",11,112
+"OS","Osun","07","EDE NORTH",11,139
+"OS","Osun","08","EDE SOUTH",10,101
+"OS","Osun","09","EGBEDORE",10,90
+"OS","Osun","10","EJIGBO",11,133
+"OS","Osun","11","IFE CENTRAL",11,215
+"OS","Osun","13","IFE EAST",10,200
+"OS","Osun","15","IFE NORTH",10,111
+"OS","Osun","16","IFE SOUTH",11,131
+"OS","Osun","12","IFEDAYO",10,63
+"OS","Osun","14","IFELODUN",12,145
+"OS","Osun","17","ILA",11,124
+"OS","Osun","18","ILESA EAST",11,132
+"OS","Osun","19","ILESA WEST",10,121
+"OS","Osun","20","IREPODUN",11,133
+"OS","Osun","21","IREWOLE",11,138
+"OS","Osun","22","ISOKAN",11,95
+"OS","Osun","23","IWO",15,170
+"OS","Osun","24","OBOKUN",10,100
+"OS","Osun","25","ODO-OTIN",15,121
+"OS","Osun","26","OLA-OLUWA",10,62
+"OS","Osun","27","OLORUNDA",11,193
+"OS","Osun","28","ORIADE",12,123
+"OS","Osun","29","OROLU",10,85
+"OS","Osun","30","OSOGBO",15,282
+"OY","Oyo","01","AFIJIO",10,95
+"OY","Oyo","02","AKINYELE",12,278
+"OY","Oyo","03","ATIBA",10,168
+"OY","Oyo","04","ATISBO",10,152
+"OY","Oyo","05","EGBEDA",11,294
+"OY","Oyo","06","IBADAN NORTH",12,512
+"OY","Oyo","07","IBADAN NORTH EAST",12,336
+"OY","Oyo","08","IBADAN NORTH WEST",11,240
+"OY","Oyo","10","IBADAN SOUTH WEST",12,473
+"OY","Oyo","09","IBADAN SOUTH-EAST",12,352
+"OY","Oyo","11","IBARAPA CENTRAL",10,140
+"OY","Oyo","12","IBARAPA EAST",10,148
+"OY","Oyo","13","IBARAPA NORTH",10,148
+"OY","Oyo","14","IDO",10,196
+"OY","Oyo","15","IREPO",10,101
+"OY","Oyo","16","ISEYIN",11,229
+"OY","Oyo","17","ITESIWAJU",10,97
+"OY","Oyo","18","IWAJOWA",10,120
+"OY","Oyo","19","KAJOLA",11,132
+"OY","Oyo","20","LAGELU",14,225
+"OY","Oyo","21","OGBOMOSO NORTH",10,188
+"OY","Oyo","22","OGBOMOSO SOUTH",10,183
+"OY","Oyo","23","OGO-OLUWA",10,95
+"OY","Oyo","24","OLORUNSOGO",10,68
+"OY","Oyo","25","OLUYOLE",10,229
+"OY","Oyo","26","ONA-ARA",11,150
+"OY","Oyo","27","OORELOPE",10,93
+"OY","Oyo","28","ORI IRE",10,168
+"OY","Oyo","29","OYO EAST",10,149
+"OY","Oyo","30","OYO WEST",10,139
+"OY","Oyo","31","SAKI EAST",11,105
+"OY","Oyo","32","SAKI WEST",11,228
+"OY","Oyo","33","SURULERE",10,159
+"PL","Plateau","01","BARIKIN LADI",11,236
+"PL","Plateau","02","BASSA",16,296
+"PL","Plateau","03","BOKKOS",14,236
+"PL","Plateau","04","JOS EAST",10,133
+"PL","Plateau","05","JOS NORTH",14,913
+"PL","Plateau","06","JOS SOUTH",12,542
+"PL","Plateau","07","KANAM",14,285
+"PL","Plateau","08","KANKE",10,185
+"PL","Plateau","09","LANGTANG NORTH",14,225
+"PL","Plateau","10","LANGTANG SOUTH",10,127
+"PL","Plateau","11","MANGU",16,409
+"PL","Plateau","12","MIKANG",10,111
+"PL","Plateau","13","PANKSHIN",12,260
+"PL","Plateau","14","QUA'AN PAN",11,279
+"PL","Plateau","15","RIYOM",10,146
+"PL","Plateau","16","SHENDAM",11,329
+"PL","Plateau","17","WASE",12,277
+"RI","Rivers","01","ABUA-ODUAL",13,214
+"RI","Rivers","02","AHOADA EAST",13,176
+"RI","Rivers","03","AHOADA WEST",12,171
+"RI","Rivers","04","AKUKU TORU",17,244
+"RI","Rivers","05","ANDONI",11,265
+"RI","Rivers","06","ASARI-TORU",13,251
+"RI","Rivers","07","BONNY",12,165
+"RI","Rivers","08","DEGEMA",17,178
+"RI","Rivers","09","ELEME",10,233
+"RI","Rivers","10","EMOHUA",14,280
+"RI","Rivers","11","ETCHE",19,271
+"RI","Rivers","12","GOKANA",17,260
+"RI","Rivers","13","IKWERRE",13,312
+"RI","Rivers","14","KHANA",19,359
+"RI","Rivers","15","OBIO/AKPOR",17,1211
+"RI","Rivers","16","OGBA/EGBEMA/NDONI",17,335
+"RI","Rivers","17","OGU/BOLO",12,131
+"RI","Rivers","18","OKRIKA",12,170
+"RI","Rivers","19","OMUMA",10,167
+"RI","Rivers","20","OPOBO/NKORO",11,154
+"RI","Rivers","21","OYIGBO",10,217
+"RI","Rivers","22","PORT HARCOURT",20,961
+"RI","Rivers","23","TAI",10,141
+"SO","Sokoto","01","BINJI",10,85
+"SO","Sokoto","02","BODINGA",11,181
+"SO","Sokoto","03","DANGE/SHUNI",11,194
+"SO","Sokoto","04","GADA",11,239
+"SO","Sokoto","05","GORONYO",11,172
+"SO","Sokoto","06","GUDU",10,90
+"SO","Sokoto","07","GWADABAWA",11,186
+"SO","Sokoto","08","ILLELA",11,210
+"SO","Sokoto","09","ISA",10,146
+"SO","Sokoto","11","KEBBE",10,113
+"SO","Sokoto","10","KWARE",11,153
+"SO","Sokoto","12","RABAH",11,126
+"SO","Sokoto","13","S/BIRNI",11,232
+"SO","Sokoto","14","SHAGARI",10,148
+"SO","Sokoto","15","SILAME",10,101
+"SO","Sokoto","16","SOKOTO NORTH",11,289
+"SO","Sokoto","17","SOKOTO SOUTH",11,341
+"SO","Sokoto","18","TAMBUWAL",11,259
+"SO","Sokoto","19","TANGAZA",10,139
+"SO","Sokoto","20","TURETA",10,82
+"SO","Sokoto","21","WAMAKKO",11,259
+"SO","Sokoto","22","WURNO",11,132
+"SO","Sokoto","23","YABO",10,114
+"TA","Taraba","01","ARDO - KOLA",10,174
+"TA","Taraba","02","BALI",11,254
+"TA","Taraba","03","DONGA",10,201
+"TA","Taraba","04","GASHAKA",10,137
+"TA","Taraba","05","GASSOL",12,342
+"TA","Taraba","06","IBI",10,142
+"TA","Taraba","07","JALINGO",10,383
+"TA","Taraba","08","KARIM-LAMIDO",11,274
+"TA","Taraba","09","KURMI",10,142
+"TA","Taraba","10","LAU",10,137
+"TA","Taraba","11","SARDAUNA",11,358
+"TA","Taraba","12","TAKUM",11,245
+"TA","Taraba","13","USSA",11,156
+"TA","Taraba","14","WUKARI",10,377
+"TA","Taraba","15","YORRO",11,121
+"TA","Taraba","16","ZING",10,154
+"YO","Yobe","01","BADE",10,210
+"YO","Yobe","02","BURSARI",10,128
+"YO","Yobe","03","DAMATURU",11,221
+"YO","Yobe","04","FIKA",10,200
+"YO","Yobe","05","FUNE",13,242
+"YO","Yobe","06","GEIDAM",11,154
+"YO","Yobe","07","GUJBA",10,140
+"YO","Yobe","08","GULANI",12,131
+"YO","Yobe","09","JAKUSKO",10,161
+"YO","Yobe","10","KARASAWA",10,121
+"YO","Yobe","11","MACHINA",10,91
+"YO","Yobe","12","NANGERE",11,169
+"YO","Yobe","13","NGURU",10,182
+"YO","Yobe","14","POTISKUM",10,328
+"YO","Yobe","15","TARMUWA",10,84
+"YO","Yobe","16","YUNUSARI",10,134
+"YO","Yobe","17","YUSUFARI",10,127
+"ZA","Zamfara","01","ANKA",10,164
+"ZA","Zamfara","02","BAKURA",10,189
+"ZA","Zamfara","03","BIRNIN MAGAJI",10,187
+"ZA","Zamfara","04","BUKKUYUM",10,193
+"ZA","Zamfara","05","BUNGUDU",11,325
+"ZA","Zamfara","06","GUMMI",11,221
+"ZA","Zamfara","07","GUSAU",11,564
+"ZA","Zamfara","08","KAURA NAMODA",11,261
+"ZA","Zamfara","09","MARADUN",10,195
+"ZA","Zamfara","10","MARU",10,247
+"ZA","Zamfara","11","SHINKAFI",10,172
+"ZA","Zamfara","12","TALATA MAFARA",11,259
+"ZA","Zamfara","13","TSAFE",11,301
+"ZA","Zamfara","14","ZURMI",11,251

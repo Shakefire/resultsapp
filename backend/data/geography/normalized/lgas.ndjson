@@ -1,0 +1,774 @@
+{"code":"01","stateCode":"AB","name":"ABA NORTH","isActive":1}
+{"code":"02","stateCode":"AB","name":"ABA SOUTH","isActive":1}
+{"code":"03","stateCode":"AB","name":"AROCHUKWU","isActive":1}
+{"code":"04","stateCode":"AB","name":"BENDE","isActive":1}
+{"code":"05","stateCode":"AB","name":"IKWUANO","isActive":1}
+{"code":"06","stateCode":"AB","name":"ISIALA NGWA NORTH","isActive":1}
+{"code":"07","stateCode":"AB","name":"ISIALA NGWA SOUTH","isActive":1}
+{"code":"08","stateCode":"AB","name":"ISUIKWUATO","isActive":1}
+{"code":"09","stateCode":"AB","name":"OBINGWA","isActive":1}
+{"code":"10","stateCode":"AB","name":"OHAFIA","isActive":1}
+{"code":"11","stateCode":"AB","name":"OSISIOMA","isActive":1}
+{"code":"12","stateCode":"AB","name":"UGWUNAGBO","isActive":1}
+{"code":"13","stateCode":"AB","name":"UKWA EAST","isActive":1}
+{"code":"14","stateCode":"AB","name":"UKWA  WEST","isActive":1}
+{"code":"15","stateCode":"AB","name":"UMUAHIA NORTH","isActive":1}
+{"code":"16","stateCode":"AB","name":"UMUAHIA  SOUTH","isActive":1}
+{"code":"17","stateCode":"AB","name":"UMU - NNEOCHI","isActive":1}
+{"code":"01","stateCode":"AD","name":"DEMSA","isActive":1}
+{"code":"02","stateCode":"AD","name":"FUFORE","isActive":1}
+{"code":"03","stateCode":"AD","name":"GANYE","isActive":1}
+{"code":"04","stateCode":"AD","name":"GIREI","isActive":1}
+{"code":"05","stateCode":"AD","name":"GOMBI","isActive":1}
+{"code":"06","stateCode":"AD","name":"GUYUK","isActive":1}
+{"code":"07","stateCode":"AD","name":"HONG","isActive":1}
+{"code":"08","stateCode":"AD","name":"JADA","isActive":1}
+{"code":"09","stateCode":"AD","name":"LAMURDE","isActive":1}
+{"code":"10","stateCode":"AD","name":"MADAGALI","isActive":1}
+{"code":"11","stateCode":"AD","name":"MAIHA","isActive":1}
+{"code":"12","stateCode":"AD","name":"MAYO - BELWA","isActive":1}
+{"code":"13","stateCode":"AD","name":"MICHIKA","isActive":1}
+{"code":"14","stateCode":"AD","name":"MUBI NORTH","isActive":1}
+{"code":"15","stateCode":"AD","name":"MUBI SOUTH","isActive":1}
+{"code":"16","stateCode":"AD","name":"NUMAN","isActive":1}
+{"code":"17","stateCode":"AD","name":"SHELLENG","isActive":1}
+{"code":"18","stateCode":"AD","name":"SONG","isActive":1}
+{"code":"19","stateCode":"AD","name":"TOUNGO","isActive":1}
+{"code":"20","stateCode":"AD","name":"YOLA NORTH","isActive":1}
+{"code":"21","stateCode":"AD","name":"YOLA SOUTH","isActive":1}
+{"code":"01","stateCode":"AK","name":"ABAK","isActive":1}
+{"code":"02","stateCode":"AK","name":"EASTERN OBOLO","isActive":1}
+{"code":"03","stateCode":"AK","name":"EKET","isActive":1}
+{"code":"04","stateCode":"AK","name":"ESIT EKET (UQUO)","isActive":1}
+{"code":"05","stateCode":"AK","name":"ESSIEN UDIM","isActive":1}
+{"code":"06","stateCode":"AK","name":"ETIM EKPO","isActive":1}
+{"code":"07","stateCode":"AK","name":"ETINAN","isActive":1}
+{"code":"08","stateCode":"AK","name":"IBENO","isActive":1}
+{"code":"09","stateCode":"AK","name":"IBESIKPO ASUTAN","isActive":1}
+{"code":"10","stateCode":"AK","name":"IBIONO IBOM","isActive":1}
+{"code":"11","stateCode":"AK","name":"IKA","isActive":1}
+{"code":"12","stateCode":"AK","name":"IKONO","isActive":1}
+{"code":"13","stateCode":"AK","name":"IKOT ABASI","isActive":1}
+{"code":"14","stateCode":"AK","name":"IKOT EKPENE","isActive":1}
+{"code":"15","stateCode":"AK","name":"INI","isActive":1}
+{"code":"16","stateCode":"AK","name":"ITU","isActive":1}
+{"code":"17","stateCode":"AK","name":"MBO","isActive":1}
+{"code":"18","stateCode":"AK","name":"MKPAT ENIN","isActive":1}
+{"code":"19","stateCode":"AK","name":"NSIT ATAI","isActive":1}
+{"code":"20","stateCode":"AK","name":"NSIT IBOM","isActive":1}
+{"code":"21","stateCode":"AK","name":"NSIT UBIUM","isActive":1}
+{"code":"22","stateCode":"AK","name":"OBOT AKARA","isActive":1}
+{"code":"23","stateCode":"AK","name":"OKOBO","isActive":1}
+{"code":"24","stateCode":"AK","name":"ONNA","isActive":1}
+{"code":"25","stateCode":"AK","name":"ORON","isActive":1}
+{"code":"26","stateCode":"AK","name":"ORUK ANAM","isActive":1}
+{"code":"27","stateCode":"AK","name":"UDUNG UKO","isActive":1}
+{"code":"28","stateCode":"AK","name":"UKANAFUN","isActive":1}
+{"code":"29","stateCode":"AK","name":"URUAN","isActive":1}
+{"code":"30","stateCode":"AK","name":"URUE OFFONG/ORUKO","isActive":1}
+{"code":"31","stateCode":"AK","name":"UYO","isActive":1}
+{"code":"01","stateCode":"AN","name":"AGUATA","isActive":1}
+{"code":"02","stateCode":"AN","name":"AYAMELUM","isActive":1}
+{"code":"03","stateCode":"AN","name":"ANAMBRA EAST","isActive":1}
+{"code":"04","stateCode":"AN","name":"ANAMBRA WEST","isActive":1}
+{"code":"05","stateCode":"AN","name":"ANAOCHA","isActive":1}
+{"code":"06","stateCode":"AN","name":"AWKA NORTH","isActive":1}
+{"code":"07","stateCode":"AN","name":"AWKA SOUTH","isActive":1}
+{"code":"08","stateCode":"AN","name":"DUNUKOFIA","isActive":1}
+{"code":"09","stateCode":"AN","name":"EKWUSIGO","isActive":1}
+{"code":"10","stateCode":"AN","name":"IDEMILI NORTH","isActive":1}
+{"code":"11","stateCode":"AN","name":"IDEMILI-SOUTH","isActive":1}
+{"code":"12","stateCode":"AN","name":"IHIALA","isActive":1}
+{"code":"13","stateCode":"AN","name":"NJIKOKA","isActive":1}
+{"code":"14","stateCode":"AN","name":"NNEWI NORTH","isActive":1}
+{"code":"15","stateCode":"AN","name":"NNEWI SOUTH","isActive":1}
+{"code":"16","stateCode":"AN","name":"OGBARU","isActive":1}
+{"code":"17","stateCode":"AN","name":"ONITSHA-NORTH","isActive":1}
+{"code":"18","stateCode":"AN","name":"ONITSHA -SOUTH","isActive":1}
+{"code":"19","stateCode":"AN","name":"ORUMBA NORTH","isActive":1}
+{"code":"20","stateCode":"AN","name":"ORUMBA  SOUTH","isActive":1}
+{"code":"21","stateCode":"AN","name":"OYI","isActive":1}
+{"code":"01","stateCode":"BA","name":"ALKALERI","isActive":1}
+{"code":"02","stateCode":"BA","name":"BAUCHI","isActive":1}
+{"code":"03","stateCode":"BA","name":"BOGORO","isActive":1}
+{"code":"04","stateCode":"BA","name":"DAMBAM","isActive":1}
+{"code":"05","stateCode":"BA","name":"DARAZO","isActive":1}
+{"code":"06","stateCode":"BA","name":"DASS","isActive":1}
+{"code":"07","stateCode":"BA","name":"GAMAWA","isActive":1}
+{"code":"08","stateCode":"BA","name":"GANJUWA","isActive":1}
+{"code":"09","stateCode":"BA","name":"GIADE","isActive":1}
+{"code":"10","stateCode":"BA","name":"ITAS/GADAU","isActive":1}
+{"code":"11","stateCode":"BA","name":"JAMA'ARE","isActive":1}
+{"code":"12","stateCode":"BA","name":"KATAGUM","isActive":1}
+{"code":"13","stateCode":"BA","name":"KIRFI","isActive":1}
+{"code":"14","stateCode":"BA","name":"MISAU","isActive":1}
+{"code":"15","stateCode":"BA","name":"NINGI","isActive":1}
+{"code":"16","stateCode":"BA","name":"SHIRA","isActive":1}
+{"code":"17","stateCode":"BA","name":"TAFAWA BALEWA","isActive":1}
+{"code":"18","stateCode":"BA","name":"TORO","isActive":1}
+{"code":"19","stateCode":"BA","name":"WARJI","isActive":1}
+{"code":"20","stateCode":"BA","name":"ZAKI","isActive":1}
+{"code":"01","stateCode":"BY","name":"BRASS","isActive":1}
+{"code":"02","stateCode":"BY","name":"EKEREMOR","isActive":1}
+{"code":"03","stateCode":"BY","name":"KOLOKUMA/OPOKUMA","isActive":1}
+{"code":"04","stateCode":"BY","name":"NEMBE","isActive":1}
+{"code":"05","stateCode":"BY","name":"OGBIA","isActive":1}
+{"code":"06","stateCode":"BY","name":"SAGBAMA","isActive":1}
+{"code":"07","stateCode":"BY","name":"SOUTHERN IJAW","isActive":1}
+{"code":"08","stateCode":"BY","name":"YENAGOA","isActive":1}
+{"code":"01","stateCode":"BE","name":"ADO","isActive":1}
+{"code":"02","stateCode":"BE","name":"AGATU","isActive":1}
+{"code":"03","stateCode":"BE","name":"APA","isActive":1}
+{"code":"04","stateCode":"BE","name":"BURUKU","isActive":1}
+{"code":"05","stateCode":"BE","name":"GBOKO","isActive":1}
+{"code":"06","stateCode":"BE","name":"GUMA","isActive":1}
+{"code":"07","stateCode":"BE","name":"GWER EAST","isActive":1}
+{"code":"08","stateCode":"BE","name":"GWER WEST","isActive":1}
+{"code":"09","stateCode":"BE","name":"KATSINA-ALA","isActive":1}
+{"code":"10","stateCode":"BE","name":"KONSHISHA","isActive":1}
+{"code":"11","stateCode":"BE","name":"KWANDE","isActive":1}
+{"code":"12","stateCode":"BE","name":"LOGO","isActive":1}
+{"code":"13","stateCode":"BE","name":"MAKURDI","isActive":1}
+{"code":"14","stateCode":"BE","name":"OBI","isActive":1}
+{"code":"15","stateCode":"BE","name":"OGBADIBO","isActive":1}
+{"code":"16","stateCode":"BE","name":"OJU","isActive":1}
+{"code":"17","stateCode":"BE","name":"OHIMINI","isActive":1}
+{"code":"18","stateCode":"BE","name":"OKPOKWU","isActive":1}
+{"code":"19","stateCode":"BE","name":"OTUKPO","isActive":1}
+{"code":"20","stateCode":"BE","name":"TARKA","isActive":1}
+{"code":"21","stateCode":"BE","name":"UKUM","isActive":1}
+{"code":"22","stateCode":"BE","name":"USHONGO","isActive":1}
+{"code":"23","stateCode":"BE","name":"VANDEIKYA","isActive":1}
+{"code":"01","stateCode":"BO","name":"ABADAM","isActive":1}
+{"code":"02","stateCode":"BO","name":"ASKIRA / UBA","isActive":1}
+{"code":"03","stateCode":"BO","name":"BAMA","isActive":1}
+{"code":"04","stateCode":"BO","name":"BAYO","isActive":1}
+{"code":"05","stateCode":"BO","name":"BIU","isActive":1}
+{"code":"06","stateCode":"BO","name":"CHIBOK","isActive":1}
+{"code":"07","stateCode":"BO","name":"DAMBOA","isActive":1}
+{"code":"08","stateCode":"BO","name":"DIKWA","isActive":1}
+{"code":"09","stateCode":"BO","name":"GUBIO","isActive":1}
+{"code":"10","stateCode":"BO","name":"GUZAMALA","isActive":1}
+{"code":"11","stateCode":"BO","name":"GWOZA","isActive":1}
+{"code":"12","stateCode":"BO","name":"HAWUL","isActive":1}
+{"code":"13","stateCode":"BO","name":"JERE","isActive":1}
+{"code":"14","stateCode":"BO","name":"KAGA","isActive":1}
+{"code":"15","stateCode":"BO","name":"KALA BALGE","isActive":1}
+{"code":"16","stateCode":"BO","name":"KONDUGA","isActive":1}
+{"code":"17","stateCode":"BO","name":"KUKAWA","isActive":1}
+{"code":"18","stateCode":"BO","name":"KWAYA / KUSAR","isActive":1}
+{"code":"19","stateCode":"BO","name":"MAFA","isActive":1}
+{"code":"20","stateCode":"BO","name":"MAGUMERI","isActive":1}
+{"code":"21","stateCode":"BO","name":"MAIDUGURI M. C.","isActive":1}
+{"code":"22","stateCode":"BO","name":"MARTE","isActive":1}
+{"code":"23","stateCode":"BO","name":"MOBBAR","isActive":1}
+{"code":"24","stateCode":"BO","name":"MONGUNO","isActive":1}
+{"code":"25","stateCode":"BO","name":"NGALA","isActive":1}
+{"code":"26","stateCode":"BO","name":"NGANZAI","isActive":1}
+{"code":"27","stateCode":"BO","name":"SHANI","isActive":1}
+{"code":"01","stateCode":"CR","name":"ABI","isActive":1}
+{"code":"02","stateCode":"CR","name":"AKAMKPA","isActive":1}
+{"code":"03","stateCode":"CR","name":"AKPABUYO","isActive":1}
+{"code":"04","stateCode":"CR","name":"BAKASSI","isActive":1}
+{"code":"05","stateCode":"CR","name":"BEKWARRA","isActive":1}
+{"code":"06","stateCode":"CR","name":"BIASE","isActive":1}
+{"code":"07","stateCode":"CR","name":"BOKI","isActive":1}
+{"code":"08","stateCode":"CR","name":"CALABAR MUNICIPALITY","isActive":1}
+{"code":"09","stateCode":"CR","name":"CALABAR SOUTH","isActive":1}
+{"code":"10","stateCode":"CR","name":"ETUNG","isActive":1}
+{"code":"11","stateCode":"CR","name":"IKOM","isActive":1}
+{"code":"12","stateCode":"CR","name":"OBANLIKU","isActive":1}
+{"code":"13","stateCode":"CR","name":"OBUBRA","isActive":1}
+{"code":"14","stateCode":"CR","name":"OBUDU","isActive":1}
+{"code":"15","stateCode":"CR","name":"ODUKPANI","isActive":1}
+{"code":"16","stateCode":"CR","name":"OGOJA","isActive":1}
+{"code":"17","stateCode":"CR","name":"YAKURR","isActive":1}
+{"code":"18","stateCode":"CR","name":"YALA","isActive":1}
+{"code":"01","stateCode":"DE","name":"ANIOCHA NORTH","isActive":1}
+{"code":"02","stateCode":"DE","name":"ANIOCHA - SOUTH","isActive":1}
+{"code":"03","stateCode":"DE","name":"BOMADI","isActive":1}
+{"code":"04","stateCode":"DE","name":"BURUTU","isActive":1}
+{"code":"05","stateCode":"DE","name":"ETHIOPE  EAST","isActive":1}
+{"code":"06","stateCode":"DE","name":"ETHIOPE  WEST","isActive":1}
+{"code":"07","stateCode":"DE","name":"IKA NORTH- EAST","isActive":1}
+{"code":"08","stateCode":"DE","name":"IKA - SOUTH","isActive":1}
+{"code":"09","stateCode":"DE","name":"ISOKO NORTH","isActive":1}
+{"code":"10","stateCode":"DE","name":"ISOKO SOUTH","isActive":1}
+{"code":"11","stateCode":"DE","name":"NDOKWA EAST","isActive":1}
+{"code":"12","stateCode":"DE","name":"NDOKWA WEST","isActive":1}
+{"code":"13","stateCode":"DE","name":"OKPE","isActive":1}
+{"code":"14","stateCode":"DE","name":"OSHIMILI - NORTH","isActive":1}
+{"code":"15","stateCode":"DE","name":"OSHIMILI - SOUTH","isActive":1}
+{"code":"16","stateCode":"DE","name":"PATANI","isActive":1}
+{"code":"17","stateCode":"DE","name":"SAPELE","isActive":1}
+{"code":"18","stateCode":"DE","name":"UDU","isActive":1}
+{"code":"19","stateCode":"DE","name":"UGHELLI NORTH","isActive":1}
+{"code":"20","stateCode":"DE","name":"UGHELLI SOUTH","isActive":1}
+{"code":"21","stateCode":"DE","name":"UKWUANI","isActive":1}
+{"code":"22","stateCode":"DE","name":"UVWIE","isActive":1}
+{"code":"23","stateCode":"DE","name":"WARRI  NORTH","isActive":1}
+{"code":"24","stateCode":"DE","name":"WARRI SOUTH","isActive":1}
+{"code":"25","stateCode":"DE","name":"WARRI SOUTH  WEST","isActive":1}
+{"code":"01","stateCode":"EB","name":"ABAKALIKI","isActive":1}
+{"code":"02","stateCode":"EB","name":"AFIKPO NORTH","isActive":1}
+{"code":"03","stateCode":"EB","name":"AFIKPO  SOUTH","isActive":1}
+{"code":"04","stateCode":"EB","name":"EBONYI","isActive":1}
+{"code":"05","stateCode":"EB","name":"EZZA NORTH","isActive":1}
+{"code":"06","stateCode":"EB","name":"EZZA SOUTH","isActive":1}
+{"code":"07","stateCode":"EB","name":"IKWO","isActive":1}
+{"code":"08","stateCode":"EB","name":"ISHIELU","isActive":1}
+{"code":"09","stateCode":"EB","name":"IVO","isActive":1}
+{"code":"10","stateCode":"EB","name":"IZZI","isActive":1}
+{"code":"11","stateCode":"EB","name":"OHAOZARA","isActive":1}
+{"code":"12","stateCode":"EB","name":"OHAUKWU","isActive":1}
+{"code":"13","stateCode":"EB","name":"ONICHA","isActive":1}
+{"code":"01","stateCode":"ED","name":"AKOKO EDO","isActive":1}
+{"code":"02","stateCode":"ED","name":"EGOR","isActive":1}
+{"code":"03","stateCode":"ED","name":"ESAN CENTRAL","isActive":1}
+{"code":"04","stateCode":"ED","name":"ESAN NORTH EAST","isActive":1}
+{"code":"05","stateCode":"ED","name":"ESAN SOUTH EAST","isActive":1}
+{"code":"06","stateCode":"ED","name":"ESAN WEST","isActive":1}
+{"code":"07","stateCode":"ED","name":"ETSAKO CENTRAL","isActive":1}
+{"code":"08","stateCode":"ED","name":"ETSAKO EAST","isActive":1}
+{"code":"09","stateCode":"ED","name":"ETSAKO  WEST","isActive":1}
+{"code":"10","stateCode":"ED","name":"IGUEBEN","isActive":1}
+{"code":"11","stateCode":"ED","name":"IKPOBA/OKHA","isActive":1}
+{"code":"12","stateCode":"ED","name":"OREDO","isActive":1}
+{"code":"13","stateCode":"ED","name":"ORHIONMWON","isActive":1}
+{"code":"14","stateCode":"ED","name":"OVIA NORTH EAST","isActive":1}
+{"code":"15","stateCode":"ED","name":"OVIA SOUTH WEST","isActive":1}
+{"code":"16","stateCode":"ED","name":"OWAN EAST","isActive":1}
+{"code":"17","stateCode":"ED","name":"OWAN WEST","isActive":1}
+{"code":"18","stateCode":"ED","name":"UHUNMWODE","isActive":1}
+{"code":"01","stateCode":"EK","name":"ADO EKITI","isActive":1}
+{"code":"02","stateCode":"EK","name":"EFON","isActive":1}
+{"code":"03","stateCode":"EK","name":"EKITI EAST","isActive":1}
+{"code":"04","stateCode":"EK","name":"EKITI WEST","isActive":1}
+{"code":"05","stateCode":"EK","name":"EKITI SOUTH WEST","isActive":1}
+{"code":"06","stateCode":"EK","name":"EMURE","isActive":1}
+{"code":"07","stateCode":"EK","name":"AIYEKIRE","isActive":1}
+{"code":"08","stateCode":"EK","name":"IDO / OSI","isActive":1}
+{"code":"09","stateCode":"EK","name":"IJERO","isActive":1}
+{"code":"10","stateCode":"EK","name":"IKERE","isActive":1}
+{"code":"11","stateCode":"EK","name":"IKOLE","isActive":1}
+{"code":"12","stateCode":"EK","name":"ILEJEMEJE","isActive":1}
+{"code":"13","stateCode":"EK","name":"IREPODUN / IFELODUN","isActive":1}
+{"code":"14","stateCode":"EK","name":"ISE / ORUN","isActive":1}
+{"code":"15","stateCode":"EK","name":"MOBA","isActive":1}
+{"code":"16","stateCode":"EK","name":"OYE","isActive":1}
+{"code":"01","stateCode":"EN","name":"ANINRI","isActive":1}
+{"code":"02","stateCode":"EN","name":"AWGU","isActive":1}
+{"code":"03","stateCode":"EN","name":"ENUGU EAST","isActive":1}
+{"code":"04","stateCode":"EN","name":"ENUGU NORTH","isActive":1}
+{"code":"05","stateCode":"EN","name":"ENUGU SOUTH","isActive":1}
+{"code":"06","stateCode":"EN","name":"EZEAGU","isActive":1}
+{"code":"07","stateCode":"EN","name":"IGBO ETITI","isActive":1}
+{"code":"08","stateCode":"EN","name":"IGBO EZE NORTH","isActive":1}
+{"code":"09","stateCode":"EN","name":"IGBO EZE SOUTH","isActive":1}
+{"code":"10","stateCode":"EN","name":"ISI UZO","isActive":1}
+{"code":"11","stateCode":"EN","name":"NKANU EAST","isActive":1}
+{"code":"12","stateCode":"EN","name":"NKANU WEST","isActive":1}
+{"code":"13","stateCode":"EN","name":"NSUKKA","isActive":1}
+{"code":"14","stateCode":"EN","name":"OJI-RIVER","isActive":1}
+{"code":"15","stateCode":"EN","name":"UDENU","isActive":1}
+{"code":"16","stateCode":"EN","name":"UDI","isActive":1}
+{"code":"17","stateCode":"EN","name":"UZO-UWANI","isActive":1}
+{"code":"01","stateCode":"FC","name":"ABAJI","isActive":1}
+{"code":"02","stateCode":"FC","name":"BWARI","isActive":1}
+{"code":"03","stateCode":"FC","name":"GWAGWALADA","isActive":1}
+{"code":"04","stateCode":"FC","name":"KUJE","isActive":1}
+{"code":"05","stateCode":"FC","name":"KWALI","isActive":1}
+{"code":"06","stateCode":"FC","name":"MUNICIPAL","isActive":1}
+{"code":"01","stateCode":"GO","name":"AKKO","isActive":1}
+{"code":"02","stateCode":"GO","name":"BALANGA","isActive":1}
+{"code":"03","stateCode":"GO","name":"BILLIRI","isActive":1}
+{"code":"04","stateCode":"GO","name":"DUKKU","isActive":1}
+{"code":"05","stateCode":"GO","name":"FUNAKAYE","isActive":1}
+{"code":"06","stateCode":"GO","name":"GOMBE","isActive":1}
+{"code":"07","stateCode":"GO","name":"KALTUNGO","isActive":1}
+{"code":"08","stateCode":"GO","name":"KWAMI","isActive":1}
+{"code":"09","stateCode":"GO","name":"NAFADA","isActive":1}
+{"code":"10","stateCode":"GO","name":"SHONGOM","isActive":1}
+{"code":"11","stateCode":"GO","name":"YALMALTU/ DEBA","isActive":1}
+{"code":"01","stateCode":"IM","name":"ABOH MBAISE","isActive":1}
+{"code":"02","stateCode":"IM","name":"AHIAZU MBAISE","isActive":1}
+{"code":"03","stateCode":"IM","name":"EHIME MBANO","isActive":1}
+{"code":"04","stateCode":"IM","name":"EZINIHITTE MBAISE","isActive":1}
+{"code":"05","stateCode":"IM","name":"IDEATO NORTH","isActive":1}
+{"code":"06","stateCode":"IM","name":"IDEATO SOUTH","isActive":1}
+{"code":"07","stateCode":"IM","name":"IHITTE UBOMA","isActive":1}
+{"code":"08","stateCode":"IM","name":"IKEDURU","isActive":1}
+{"code":"09","stateCode":"IM","name":"ISIALA MBANO","isActive":1}
+{"code":"10","stateCode":"IM","name":"ISU","isActive":1}
+{"code":"11","stateCode":"IM","name":"MBAITOLI","isActive":1}
+{"code":"12","stateCode":"IM","name":"NGOR OKPALA","isActive":1}
+{"code":"13","stateCode":"IM","name":"NJABA","isActive":1}
+{"code":"14","stateCode":"IM","name":"NKWERRE","isActive":1}
+{"code":"15","stateCode":"IM","name":"NWANGELE","isActive":1}
+{"code":"16","stateCode":"IM","name":"OBOWO","isActive":1}
+{"code":"17","stateCode":"IM","name":"OGUTA","isActive":1}
+{"code":"18","stateCode":"IM","name":"OHAJI EGBEMA","isActive":1}
+{"code":"19","stateCode":"IM","name":"OKIGWE","isActive":1}
+{"code":"20","stateCode":"IM","name":"ONUIMO","isActive":1}
+{"code":"21","stateCode":"IM","name":"ORLU","isActive":1}
+{"code":"22","stateCode":"IM","name":"ORSU","isActive":1}
+{"code":"23","stateCode":"IM","name":"ORU EAST","isActive":1}
+{"code":"24","stateCode":"IM","name":"ORU WEST","isActive":1}
+{"code":"25","stateCode":"IM","name":"OWERRI MUNICIPAL","isActive":1}
+{"code":"26","stateCode":"IM","name":"OWERRI NORTH","isActive":1}
+{"code":"27","stateCode":"IM","name":"OWERRI WEST","isActive":1}
+{"code":"01","stateCode":"JI","name":"AUYO","isActive":1}
+{"code":"02","stateCode":"JI","name":"BABURA","isActive":1}
+{"code":"03","stateCode":"JI","name":"BIRNIN KUDU","isActive":1}
+{"code":"04","stateCode":"JI","name":"BIRNIWA","isActive":1}
+{"code":"05","stateCode":"JI","name":"BUJI","isActive":1}
+{"code":"06","stateCode":"JI","name":"DUTSE","isActive":1}
+{"code":"07","stateCode":"JI","name":"GARKI","isActive":1}
+{"code":"08","stateCode":"JI","name":"GAGARAWA","isActive":1}
+{"code":"09","stateCode":"JI","name":"GUMEL","isActive":1}
+{"code":"10","stateCode":"JI","name":"GURI","isActive":1}
+{"code":"11","stateCode":"JI","name":"GWARAM","isActive":1}
+{"code":"12","stateCode":"JI","name":"GWIWA","isActive":1}
+{"code":"13","stateCode":"JI","name":"HADEJIA","isActive":1}
+{"code":"14","stateCode":"JI","name":"JAHUN","isActive":1}
+{"code":"15","stateCode":"JI","name":"KAFIN HAUSA","isActive":1}
+{"code":"16","stateCode":"JI","name":"KAUGAMA","isActive":1}
+{"code":"17","stateCode":"JI","name":"KAZAURE","isActive":1}
+{"code":"18","stateCode":"JI","name":"KIRIKA SAMMA","isActive":1}
+{"code":"19","stateCode":"JI","name":"KIYAWA","isActive":1}
+{"code":"20","stateCode":"JI","name":"MAIGATARI","isActive":1}
+{"code":"21","stateCode":"JI","name":"MALAM MADORI","isActive":1}
+{"code":"22","stateCode":"JI","name":"MIGA","isActive":1}
+{"code":"23","stateCode":"JI","name":"RINGIM","isActive":1}
+{"code":"24","stateCode":"JI","name":"RONI","isActive":1}
+{"code":"25","stateCode":"JI","name":"SULE-TANKARKAR","isActive":1}
+{"code":"26","stateCode":"JI","name":"TAURA","isActive":1}
+{"code":"27","stateCode":"JI","name":"YANKWASHI","isActive":1}
+{"code":"01","stateCode":"KD","name":"BIRNIN GWARI","isActive":1}
+{"code":"02","stateCode":"KD","name":"CHIKUN","isActive":1}
+{"code":"03","stateCode":"KD","name":"GIWA","isActive":1}
+{"code":"04","stateCode":"KD","name":"IGABI","isActive":1}
+{"code":"05","stateCode":"KD","name":"IKARA","isActive":1}
+{"code":"06","stateCode":"KD","name":"JABA","isActive":1}
+{"code":"07","stateCode":"KD","name":"JEMA'A","isActive":1}
+{"code":"08","stateCode":"KD","name":"KACHIA","isActive":1}
+{"code":"09","stateCode":"KD","name":"KADUNA NORTH","isActive":1}
+{"code":"10","stateCode":"KD","name":"KADUNA SOUTH","isActive":1}
+{"code":"11","stateCode":"KD","name":"KAGARKO","isActive":1}
+{"code":"12","stateCode":"KD","name":"KAJURU","isActive":1}
+{"code":"13","stateCode":"KD","name":"KAURA","isActive":1}
+{"code":"14","stateCode":"KD","name":"KAURU","isActive":1}
+{"code":"15","stateCode":"KD","name":"KUBAU","isActive":1}
+{"code":"16","stateCode":"KD","name":"KUDAN","isActive":1}
+{"code":"17","stateCode":"KD","name":"LERE","isActive":1}
+{"code":"18","stateCode":"KD","name":"MAKARFI","isActive":1}
+{"code":"19","stateCode":"KD","name":"SABON GARI","isActive":1}
+{"code":"20","stateCode":"KD","name":"SANGA","isActive":1}
+{"code":"21","stateCode":"KD","name":"SOBA","isActive":1}
+{"code":"22","stateCode":"KD","name":"ZANGON KATAF","isActive":1}
+{"code":"23","stateCode":"KD","name":"ZARIA","isActive":1}
+{"code":"01","stateCode":"KN","name":"AJINGI","isActive":1}
+{"code":"02","stateCode":"KN","name":"ALBASU","isActive":1}
+{"code":"03","stateCode":"KN","name":"BAGWAI","isActive":1}
+{"code":"04","stateCode":"KN","name":"BEBEJI","isActive":1}
+{"code":"05","stateCode":"KN","name":"BICHI","isActive":1}
+{"code":"06","stateCode":"KN","name":"BUNKURE","isActive":1}
+{"code":"07","stateCode":"KN","name":"DALA","isActive":1}
+{"code":"08","stateCode":"KN","name":"DANBATA","isActive":1}
+{"code":"09","stateCode":"KN","name":"DAWAKI KUDU","isActive":1}
+{"code":"10","stateCode":"KN","name":"DAWAKI TOFA","isActive":1}
+{"code":"11","stateCode":"KN","name":"DOGUWA","isActive":1}
+{"code":"12","stateCode":"KN","name":"FAGGE","isActive":1}
+{"code":"13","stateCode":"KN","name":"GABASAWA","isActive":1}
+{"code":"14","stateCode":"KN","name":"GARKO","isActive":1}
+{"code":"15","stateCode":"KN","name":"GARUN MALAM","isActive":1}
+{"code":"16","stateCode":"KN","name":"GAYA","isActive":1}
+{"code":"17","stateCode":"KN","name":"GEZAWA","isActive":1}
+{"code":"18","stateCode":"KN","name":"GWALE","isActive":1}
+{"code":"19","stateCode":"KN","name":"GWARZO","isActive":1}
+{"code":"20","stateCode":"KN","name":"KABO","isActive":1}
+{"code":"21","stateCode":"KN","name":"KANO MUNICIPAL","isActive":1}
+{"code":"22","stateCode":"KN","name":"KARAYE","isActive":1}
+{"code":"23","stateCode":"KN","name":"KIBIYA","isActive":1}
+{"code":"24","stateCode":"KN","name":"KIRU","isActive":1}
+{"code":"25","stateCode":"KN","name":"KUMBOTSO","isActive":1}
+{"code":"26","stateCode":"KN","name":"KUNCHI","isActive":1}
+{"code":"27","stateCode":"KN","name":"KURA","isActive":1}
+{"code":"28","stateCode":"KN","name":"MADOBI","isActive":1}
+{"code":"29","stateCode":"KN","name":"MAKODA","isActive":1}
+{"code":"30","stateCode":"KN","name":"MINJIBIR","isActive":1}
+{"code":"31","stateCode":"KN","name":"NASARAWA","isActive":1}
+{"code":"32","stateCode":"KN","name":"RANO","isActive":1}
+{"code":"33","stateCode":"KN","name":"RIMIN GADO","isActive":1}
+{"code":"34","stateCode":"KN","name":"ROGO","isActive":1}
+{"code":"35","stateCode":"KN","name":"SHANONO","isActive":1}
+{"code":"36","stateCode":"KN","name":"SUMAILA","isActive":1}
+{"code":"37","stateCode":"KN","name":"TAKAI","isActive":1}
+{"code":"38","stateCode":"KN","name":"TARAUNI","isActive":1}
+{"code":"39","stateCode":"KN","name":"TOFA","isActive":1}
+{"code":"40","stateCode":"KN","name":"TSANYAWA","isActive":1}
+{"code":"41","stateCode":"KN","name":"TUDUN WADA","isActive":1}
+{"code":"42","stateCode":"KN","name":"UNGOGO","isActive":1}
+{"code":"43","stateCode":"KN","name":"WARAWA","isActive":1}
+{"code":"44","stateCode":"KN","name":"WUDIL","isActive":1}
+{"code":"01","stateCode":"KT","name":"BAKORI","isActive":1}
+{"code":"02","stateCode":"KT","name":"BATAGARAWA","isActive":1}
+{"code":"03","stateCode":"KT","name":"BATSARI","isActive":1}
+{"code":"04","stateCode":"KT","name":"BAURE","isActive":1}
+{"code":"05","stateCode":"KT","name":"BINDAWA","isActive":1}
+{"code":"06","stateCode":"KT","name":"CHARANCHI","isActive":1}
+{"code":"07","stateCode":"KT","name":"DANDUME","isActive":1}
+{"code":"08","stateCode":"KT","name":"DANJA","isActive":1}
+{"code":"09","stateCode":"KT","name":"DAN MUSA","isActive":1}
+{"code":"10","stateCode":"KT","name":"DAURA","isActive":1}
+{"code":"11","stateCode":"KT","name":"DUTSI","isActive":1}
+{"code":"12","stateCode":"KT","name":"DUTSIN-MA","isActive":1}
+{"code":"13","stateCode":"KT","name":"FASKARI","isActive":1}
+{"code":"14","stateCode":"KT","name":"FUNTUA","isActive":1}
+{"code":"15","stateCode":"KT","name":"INGAWA","isActive":1}
+{"code":"16","stateCode":"KT","name":"JIBIA","isActive":1}
+{"code":"17","stateCode":"KT","name":"KAFUR","isActive":1}
+{"code":"18","stateCode":"KT","name":"KAITA","isActive":1}
+{"code":"19","stateCode":"KT","name":"KANKARA","isActive":1}
+{"code":"20","stateCode":"KT","name":"KANKIA","isActive":1}
+{"code":"21","stateCode":"KT","name":"KATSINA","isActive":1}
+{"code":"22","stateCode":"KT","name":"KURFI","isActive":1}
+{"code":"23","stateCode":"KT","name":"KUSADA","isActive":1}
+{"code":"24","stateCode":"KT","name":"MAI'ADUA","isActive":1}
+{"code":"25","stateCode":"KT","name":"MALUFASHI","isActive":1}
+{"code":"26","stateCode":"KT","name":"MANI","isActive":1}
+{"code":"27","stateCode":"KT","name":"MASHI","isActive":1}
+{"code":"28","stateCode":"KT","name":"MATAZU","isActive":1}
+{"code":"29","stateCode":"KT","name":"MUSAWA","isActive":1}
+{"code":"30","stateCode":"KT","name":"RIMI","isActive":1}
+{"code":"31","stateCode":"KT","name":"SABUWA","isActive":1}
+{"code":"32","stateCode":"KT","name":"SAFANA","isActive":1}
+{"code":"33","stateCode":"KT","name":"SANDAMU","isActive":1}
+{"code":"34","stateCode":"KT","name":"ZANGO","isActive":1}
+{"code":"01","stateCode":"KE","name":"ALIERO","isActive":1}
+{"code":"02","stateCode":"KE","name":"AREWA","isActive":1}
+{"code":"03","stateCode":"KE","name":"ARGUNGU","isActive":1}
+{"code":"04","stateCode":"KE","name":"AUGIE","isActive":1}
+{"code":"05","stateCode":"KE","name":"BAGUDO","isActive":1}
+{"code":"06","stateCode":"KE","name":"BIRNIN KEBBI","isActive":1}
+{"code":"07","stateCode":"KE","name":"BUNZA","isActive":1}
+{"code":"08","stateCode":"KE","name":"DANDI","isActive":1}
+{"code":"09","stateCode":"KE","name":"FAKAI","isActive":1}
+{"code":"10","stateCode":"KE","name":"GWANDU","isActive":1}
+{"code":"11","stateCode":"KE","name":"JEGA","isActive":1}
+{"code":"12","stateCode":"KE","name":"KALGO","isActive":1}
+{"code":"13","stateCode":"KE","name":"KOKO/BESSE","isActive":1}
+{"code":"14","stateCode":"KE","name":"MAIYAMA","isActive":1}
+{"code":"15","stateCode":"KE","name":"NGASKI","isActive":1}
+{"code":"16","stateCode":"KE","name":"SAKABA","isActive":1}
+{"code":"17","stateCode":"KE","name":"SHANGA","isActive":1}
+{"code":"18","stateCode":"KE","name":"SURU","isActive":1}
+{"code":"19","stateCode":"KE","name":"WASAGU/DANKO","isActive":1}
+{"code":"20","stateCode":"KE","name":"YAURI","isActive":1}
+{"code":"21","stateCode":"KE","name":"ZURU","isActive":1}
+{"code":"01","stateCode":"KO","name":"ADAVI","isActive":1}
+{"code":"02","stateCode":"KO","name":"AJAOKUTA","isActive":1}
+{"code":"03","stateCode":"KO","name":"ANKPA","isActive":1}
+{"code":"04","stateCode":"KO","name":"BASSA","isActive":1}
+{"code":"05","stateCode":"KO","name":"DEKINA","isActive":1}
+{"code":"06","stateCode":"KO","name":"IBAJI","isActive":1}
+{"code":"07","stateCode":"KO","name":"IDAH","isActive":1}
+{"code":"08","stateCode":"KO","name":"IGALAMELA/ODOLU","isActive":1}
+{"code":"09","stateCode":"KO","name":"IJUMU","isActive":1}
+{"code":"10","stateCode":"KO","name":"KABBA/BUNU","isActive":1}
+{"code":"11","stateCode":"KO","name":"KOGI . K. K.","isActive":1}
+{"code":"12","stateCode":"KO","name":"LOKOJA","isActive":1}
+{"code":"13","stateCode":"KO","name":"MOPA MORO","isActive":1}
+{"code":"14","stateCode":"KO","name":"OFU","isActive":1}
+{"code":"15","stateCode":"KO","name":"OGORI MANGOGO","isActive":1}
+{"code":"16","stateCode":"KO","name":"OKEHI","isActive":1}
+{"code":"17","stateCode":"KO","name":"OKENE","isActive":1}
+{"code":"18","stateCode":"KO","name":"OLAMABORO","isActive":1}
+{"code":"19","stateCode":"KO","name":"OMALA","isActive":1}
+{"code":"20","stateCode":"KO","name":"YAGBA EAST","isActive":1}
+{"code":"21","stateCode":"KO","name":"YAGBA WEST","isActive":1}
+{"code":"01","stateCode":"KW","name":"ASA","isActive":1}
+{"code":"02","stateCode":"KW","name":"BARUTEN","isActive":1}
+{"code":"03","stateCode":"KW","name":"EDU","isActive":1}
+{"code":"04","stateCode":"KW","name":"EKITI","isActive":1}
+{"code":"05","stateCode":"KW","name":"IFELODUN","isActive":1}
+{"code":"06","stateCode":"KW","name":"ILORIN EAST","isActive":1}
+{"code":"07","stateCode":"KW","name":"ILORIN-SOUTH","isActive":1}
+{"code":"08","stateCode":"KW","name":"ILORIN-WEST","isActive":1}
+{"code":"09","stateCode":"KW","name":"IREPODUN","isActive":1}
+{"code":"10","stateCode":"KW","name":"ISIN","isActive":1}
+{"code":"11","stateCode":"KW","name":"KAIAMA","isActive":1}
+{"code":"12","stateCode":"KW","name":"MORO","isActive":1}
+{"code":"13","stateCode":"KW","name":"OFFA","isActive":1}
+{"code":"14","stateCode":"KW","name":"OKE - ERO","isActive":1}
+{"code":"15","stateCode":"KW","name":"OYUN","isActive":1}
+{"code":"16","stateCode":"KW","name":"PATIGI","isActive":1}
+{"code":"01","stateCode":"LA","name":"AGEGE","isActive":1}
+{"code":"02","stateCode":"LA","name":"AJEROMI/IFELODUN","isActive":1}
+{"code":"03","stateCode":"LA","name":"ALIMOSHO","isActive":1}
+{"code":"04","stateCode":"LA","name":"AMUWO-ODOFIN","isActive":1}
+{"code":"05","stateCode":"LA","name":"APAPA","isActive":1}
+{"code":"06","stateCode":"LA","name":"BADAGRY","isActive":1}
+{"code":"07","stateCode":"LA","name":"EPE","isActive":1}
+{"code":"08","stateCode":"LA","name":"ETI-OSA","isActive":1}
+{"code":"09","stateCode":"LA","name":"IBEJU/LEKKI","isActive":1}
+{"code":"10","stateCode":"LA","name":"IFAKO-IJAYE","isActive":1}
+{"code":"11","stateCode":"LA","name":"IKEJA","isActive":1}
+{"code":"12","stateCode":"LA","name":"IKORODU","isActive":1}
+{"code":"13","stateCode":"LA","name":"KOSOFE","isActive":1}
+{"code":"14","stateCode":"LA","name":"LAGOS ISLAND","isActive":1}
+{"code":"15","stateCode":"LA","name":"LAGOS MAINLAND","isActive":1}
+{"code":"16","stateCode":"LA","name":"MUSHIN","isActive":1}
+{"code":"17","stateCode":"LA","name":"OJO","isActive":1}
+{"code":"18","stateCode":"LA","name":"OSHODI/ISOLO","isActive":1}
+{"code":"19","stateCode":"LA","name":"SOMOLU","isActive":1}
+{"code":"20","stateCode":"LA","name":"SURULERE","isActive":1}
+{"code":"01","stateCode":"NA","name":"AKWANGA","isActive":1}
+{"code":"02","stateCode":"NA","name":"AWE","isActive":1}
+{"code":"03","stateCode":"NA","name":"DOMA","isActive":1}
+{"code":"04","stateCode":"NA","name":"KARU","isActive":1}
+{"code":"05","stateCode":"NA","name":"KEANA","isActive":1}
+{"code":"06","stateCode":"NA","name":"KEFFI","isActive":1}
+{"code":"07","stateCode":"NA","name":"KOKONA","isActive":1}
+{"code":"08","stateCode":"NA","name":"LAFIA","isActive":1}
+{"code":"09","stateCode":"NA","name":"NASARAWA","isActive":1}
+{"code":"10","stateCode":"NA","name":"NASARAWA EGGON","isActive":1}
+{"code":"11","stateCode":"NA","name":"OBI","isActive":1}
+{"code":"12","stateCode":"NA","name":"TOTO","isActive":1}
+{"code":"13","stateCode":"NA","name":"WAMBA","isActive":1}
+{"code":"01","stateCode":"NI","name":"AGAIE","isActive":1}
+{"code":"02","stateCode":"NI","name":"AGWARA","isActive":1}
+{"code":"03","stateCode":"NI","name":"BIDA","isActive":1}
+{"code":"04","stateCode":"NI","name":"BORGU","isActive":1}
+{"code":"05","stateCode":"NI","name":"BOSSO","isActive":1}
+{"code":"06","stateCode":"NI","name":"CHANCHAGA","isActive":1}
+{"code":"07","stateCode":"NI","name":"EDATTI","isActive":1}
+{"code":"08","stateCode":"NI","name":"GBAKO","isActive":1}
+{"code":"09","stateCode":"NI","name":"GURARA","isActive":1}
+{"code":"10","stateCode":"NI","name":"KATCHA","isActive":1}
+{"code":"11","stateCode":"NI","name":"KONTAGORA","isActive":1}
+{"code":"12","stateCode":"NI","name":"LAPAI","isActive":1}
+{"code":"13","stateCode":"NI","name":"LAVUN","isActive":1}
+{"code":"14","stateCode":"NI","name":"MAGAMA","isActive":1}
+{"code":"15","stateCode":"NI","name":"MARIGA","isActive":1}
+{"code":"16","stateCode":"NI","name":"MASHEGU","isActive":1}
+{"code":"17","stateCode":"NI","name":"MOKWA","isActive":1}
+{"code":"18","stateCode":"NI","name":"MUNYA","isActive":1}
+{"code":"19","stateCode":"NI","name":"PAIKORO","isActive":1}
+{"code":"20","stateCode":"NI","name":"RAFI","isActive":1}
+{"code":"21","stateCode":"NI","name":"RIJAU","isActive":1}
+{"code":"22","stateCode":"NI","name":"SHIRORO","isActive":1}
+{"code":"23","stateCode":"NI","name":"SULEJA","isActive":1}
+{"code":"24","stateCode":"NI","name":"TAFA","isActive":1}
+{"code":"25","stateCode":"NI","name":"WUSHISHI","isActive":1}
+{"code":"01","stateCode":"OG","name":"ABEOKUTA NORTH","isActive":1}
+{"code":"02","stateCode":"OG","name":"ABEOKUTA SOUTH","isActive":1}
+{"code":"03","stateCode":"OG","name":"ADO ODO-OTA","isActive":1}
+{"code":"04","stateCode":"OG","name":"EGBADO NORTH","isActive":1}
+{"code":"05","stateCode":"OG","name":"EGBADO SOUTH","isActive":1}
+{"code":"06","stateCode":"OG","name":"EWEKORO","isActive":1}
+{"code":"07","stateCode":"OG","name":"IFO","isActive":1}
+{"code":"08","stateCode":"OG","name":"IJEBU EAST","isActive":1}
+{"code":"09","stateCode":"OG","name":"IJEBU NORTH","isActive":1}
+{"code":"10","stateCode":"OG","name":"IJEBU NORTH EAST","isActive":1}
+{"code":"11","stateCode":"OG","name":"IJEBU ODE","isActive":1}
+{"code":"12","stateCode":"OG","name":"IKENNE","isActive":1}
+{"code":"13","stateCode":"OG","name":"IMEKO/AFON","isActive":1}
+{"code":"14","stateCode":"OG","name":"IPOKIA","isActive":1}
+{"code":"15","stateCode":"OG","name":"OBAFEMI/OWODE","isActive":1}
+{"code":"16","stateCode":"OG","name":"ODEDA","isActive":1}
+{"code":"17","stateCode":"OG","name":"ODOGBOLU","isActive":1}
+{"code":"18","stateCode":"OG","name":"OGUN WATER SIDE","isActive":1}
+{"code":"19","stateCode":"OG","name":"REMO NORTH","isActive":1}
+{"code":"20","stateCode":"OG","name":"SAGAMU","isActive":1}
+{"code":"01","stateCode":"ON","name":"AKOKO NORTH EAST","isActive":1}
+{"code":"02","stateCode":"ON","name":"AKOKO NORTH WEST","isActive":1}
+{"code":"03","stateCode":"ON","name":"AKOKO SOUTH EAST","isActive":1}
+{"code":"04","stateCode":"ON","name":"AKOKO SOUTH WEST","isActive":1}
+{"code":"05","stateCode":"ON","name":"AKURE NORTH","isActive":1}
+{"code":"06","stateCode":"ON","name":"AKURE SOUTH","isActive":1}
+{"code":"07","stateCode":"ON","name":"ESE-ODO","isActive":1}
+{"code":"08","stateCode":"ON","name":"IDANRE","isActive":1}
+{"code":"09","stateCode":"ON","name":"IFEDORE","isActive":1}
+{"code":"10","stateCode":"ON","name":"ILAJE","isActive":1}
+{"code":"11","stateCode":"ON","name":"ILEOLUJI/OKEIGBO","isActive":1}
+{"code":"12","stateCode":"ON","name":"IRELE","isActive":1}
+{"code":"13","stateCode":"ON","name":"ODIGBO","isActive":1}
+{"code":"14","stateCode":"ON","name":"OKITIPUPA","isActive":1}
+{"code":"15","stateCode":"ON","name":"ONDO EAST","isActive":1}
+{"code":"16","stateCode":"ON","name":"ONDO WEST","isActive":1}
+{"code":"17","stateCode":"ON","name":"OSE","isActive":1}
+{"code":"18","stateCode":"ON","name":"OWO","isActive":1}
+{"code":"01","stateCode":"OS","name":"ATAKUMOSA EAST","isActive":1}
+{"code":"02","stateCode":"OS","name":"ATAKUMOSA WEST","isActive":1}
+{"code":"03","stateCode":"OS","name":"AYEDAADE","isActive":1}
+{"code":"04","stateCode":"OS","name":"AYEDIRE","isActive":1}
+{"code":"05","stateCode":"OS","name":"BOLUWADURO","isActive":1}
+{"code":"06","stateCode":"OS","name":"BORIPE","isActive":1}
+{"code":"07","stateCode":"OS","name":"EDE NORTH","isActive":1}
+{"code":"08","stateCode":"OS","name":"EDE SOUTH","isActive":1}
+{"code":"09","stateCode":"OS","name":"EGBEDORE","isActive":1}
+{"code":"10","stateCode":"OS","name":"EJIGBO","isActive":1}
+{"code":"11","stateCode":"OS","name":"IFE CENTRAL","isActive":1}
+{"code":"12","stateCode":"OS","name":"IFEDAYO","isActive":1}
+{"code":"13","stateCode":"OS","name":"IFE EAST","isActive":1}
+{"code":"14","stateCode":"OS","name":"IFELODUN","isActive":1}
+{"code":"15","stateCode":"OS","name":"IFE NORTH","isActive":1}
+{"code":"16","stateCode":"OS","name":"IFE SOUTH","isActive":1}
+{"code":"17","stateCode":"OS","name":"ILA","isActive":1}
+{"code":"18","stateCode":"OS","name":"ILESA EAST","isActive":1}
+{"code":"19","stateCode":"OS","name":"ILESA WEST","isActive":1}
+{"code":"20","stateCode":"OS","name":"IREPODUN","isActive":1}
+{"code":"21","stateCode":"OS","name":"IREWOLE","isActive":1}
+{"code":"22","stateCode":"OS","name":"ISOKAN","isActive":1}
+{"code":"23","stateCode":"OS","name":"IWO","isActive":1}
+{"code":"24","stateCode":"OS","name":"OBOKUN","isActive":1}
+{"code":"25","stateCode":"OS","name":"ODO-OTIN","isActive":1}
+{"code":"26","stateCode":"OS","name":"OLA-OLUWA","isActive":1}
+{"code":"27","stateCode":"OS","name":"OLORUNDA","isActive":1}
+{"code":"28","stateCode":"OS","name":"ORIADE","isActive":1}
+{"code":"29","stateCode":"OS","name":"OROLU","isActive":1}
+{"code":"30","stateCode":"OS","name":"OSOGBO","isActive":1}
+{"code":"01","stateCode":"OY","name":"AFIJIO","isActive":1}
+{"code":"02","stateCode":"OY","name":"AKINYELE","isActive":1}
+{"code":"03","stateCode":"OY","name":"ATIBA","isActive":1}
+{"code":"04","stateCode":"OY","name":"ATISBO","isActive":1}
+{"code":"05","stateCode":"OY","name":"EGBEDA","isActive":1}
+{"code":"06","stateCode":"OY","name":"IBADAN NORTH","isActive":1}
+{"code":"07","stateCode":"OY","name":"IBADAN NORTH EAST","isActive":1}
+{"code":"08","stateCode":"OY","name":"IBADAN NORTH WEST","isActive":1}
+{"code":"09","stateCode":"OY","name":"IBADAN SOUTH-EAST","isActive":1}
+{"code":"10","stateCode":"OY","name":"IBADAN SOUTH WEST","isActive":1}
+{"code":"11","stateCode":"OY","name":"IBARAPA CENTRAL","isActive":1}
+{"code":"12","stateCode":"OY","name":"IBARAPA EAST","isActive":1}
+{"code":"13","stateCode":"OY","name":"IBARAPA NORTH","isActive":1}
+{"code":"14","stateCode":"OY","name":"IDO","isActive":1}
+{"code":"15","stateCode":"OY","name":"IREPO","isActive":1}
+{"code":"16","stateCode":"OY","name":"ISEYIN","isActive":1}
+{"code":"17","stateCode":"OY","name":"ITESIWAJU","isActive":1}
+{"code":"18","stateCode":"OY","name":"IWAJOWA","isActive":1}
+{"code":"19","stateCode":"OY","name":"KAJOLA","isActive":1}
+{"code":"20","stateCode":"OY","name":"LAGELU","isActive":1}
+{"code":"21","stateCode":"OY","name":"OGBOMOSO NORTH","isActive":1}
+{"code":"22","stateCode":"OY","name":"OGBOMOSO SOUTH","isActive":1}
+{"code":"23","stateCode":"OY","name":"OGO-OLUWA","isActive":1}
+{"code":"24","stateCode":"OY","name":"OLORUNSOGO","isActive":1}
+{"code":"25","stateCode":"OY","name":"OLUYOLE","isActive":1}
+{"code":"26","stateCode":"OY","name":"ONA-ARA","isActive":1}
+{"code":"27","stateCode":"OY","name":"OORELOPE","isActive":1}
+{"code":"28","stateCode":"OY","name":"ORI IRE","isActive":1}
+{"code":"29","stateCode":"OY","name":"OYO EAST","isActive":1}
+{"code":"30","stateCode":"OY","name":"OYO WEST","isActive":1}
+{"code":"31","stateCode":"OY","name":"SAKI EAST","isActive":1}
+{"code":"32","stateCode":"OY","name":"SAKI WEST","isActive":1}
+{"code":"33","stateCode":"OY","name":"SURULERE","isActive":1}
+{"code":"01","stateCode":"PL","name":"BARIKIN LADI","isActive":1}
+{"code":"02","stateCode":"PL","name":"BASSA","isActive":1}
+{"code":"03","stateCode":"PL","name":"BOKKOS","isActive":1}
+{"code":"04","stateCode":"PL","name":"JOS EAST","isActive":1}
+{"code":"05","stateCode":"PL","name":"JOS NORTH","isActive":1}
+{"code":"06","stateCode":"PL","name":"JOS SOUTH","isActive":1}
+{"code":"07","stateCode":"PL","name":"KANAM","isActive":1}
+{"code":"08","stateCode":"PL","name":"KANKE","isActive":1}
+{"code":"09","stateCode":"PL","name":"LANGTANG NORTH","isActive":1}
+{"code":"10","stateCode":"PL","name":"LANGTANG SOUTH","isActive":1}
+{"code":"11","stateCode":"PL","name":"MANGU","isActive":1}
+{"code":"12","stateCode":"PL","name":"MIKANG","isActive":1}
+{"code":"13","stateCode":"PL","name":"PANKSHIN","isActive":1}
+{"code":"14","stateCode":"PL","name":"QUA'AN PAN","isActive":1}
+{"code":"15","stateCode":"PL","name":"RIYOM","isActive":1}
+{"code":"16","stateCode":"PL","name":"SHENDAM","isActive":1}
+{"code":"17","stateCode":"PL","name":"WASE","isActive":1}
+{"code":"01","stateCode":"RI","name":"ABUA-ODUAL","isActive":1}
+{"code":"02","stateCode":"RI","name":"AHOADA EAST","isActive":1}
+{"code":"03","stateCode":"RI","name":"AHOADA WEST","isActive":1}
+{"code":"04","stateCode":"RI","name":"AKUKU TORU","isActive":1}
+{"code":"05","stateCode":"RI","name":"ANDONI","isActive":1}
+{"code":"06","stateCode":"RI","name":"ASARI-TORU","isActive":1}
+{"code":"07","stateCode":"RI","name":"BONNY","isActive":1}
+{"code":"08","stateCode":"RI","name":"DEGEMA","isActive":1}
+{"code":"09","stateCode":"RI","name":"ELEME","isActive":1}
+{"code":"10","stateCode":"RI","name":"EMOHUA","isActive":1}
+{"code":"11","stateCode":"RI","name":"ETCHE","isActive":1}
+{"code":"12","stateCode":"RI","name":"GOKANA","isActive":1}
+{"code":"13","stateCode":"RI","name":"IKWERRE","isActive":1}
+{"code":"14","stateCode":"RI","name":"KHANA","isActive":1}
+{"code":"15","stateCode":"RI","name":"OBIO/AKPOR","isActive":1}
+{"code":"16","stateCode":"RI","name":"OGBA/EGBEMA/NDONI","isActive":1}
+{"code":"17","stateCode":"RI","name":"OGU/BOLO","isActive":1}
+{"code":"18","stateCode":"RI","name":"OKRIKA","isActive":1}
+{"code":"19","stateCode":"RI","name":"OMUMA","isActive":1}
+{"code":"20","stateCode":"RI","name":"OPOBO/NKORO","isActive":1}
+{"code":"21","stateCode":"RI","name":"OYIGBO","isActive":1}
+{"code":"22","stateCode":"RI","name":"PORT HARCOURT","isActive":1}
+{"code":"23","stateCode":"RI","name":"TAI","isActive":1}
+{"code":"01","stateCode":"SO","name":"BINJI","isActive":1}
+{"code":"02","stateCode":"SO","name":"BODINGA","isActive":1}
+{"code":"03","stateCode":"SO","name":"DANGE/SHUNI","isActive":1}
+{"code":"04","stateCode":"SO","name":"GADA","isActive":1}
+{"code":"05","stateCode":"SO","name":"GORONYO","isActive":1}
+{"code":"06","stateCode":"SO","name":"GUDU","isActive":1}
+{"code":"07","stateCode":"SO","name":"GWADABAWA","isActive":1}
+{"code":"08","stateCode":"SO","name":"ILLELA","isActive":1}
+{"code":"09","stateCode":"SO","name":"ISA","isActive":1}
+{"code":"10","stateCode":"SO","name":"KWARE","isActive":1}
+{"code":"11","stateCode":"SO","name":"KEBBE","isActive":1}
+{"code":"12","stateCode":"SO","name":"RABAH","isActive":1}
+{"code":"13","stateCode":"SO","name":"S/BIRNI","isActive":1}
+{"code":"14","stateCode":"SO","name":"SHAGARI","isActive":1}
+{"code":"15","stateCode":"SO","name":"SILAME","isActive":1}
+{"code":"16","stateCode":"SO","name":"SOKOTO NORTH","isActive":1}
+{"code":"17","stateCode":"SO","name":"SOKOTO SOUTH","isActive":1}
+{"code":"18","stateCode":"SO","name":"TAMBUWAL","isActive":1}
+{"code":"19","stateCode":"SO","name":"TANGAZA","isActive":1}
+{"code":"20","stateCode":"SO","name":"TURETA","isActive":1}
+{"code":"21","stateCode":"SO","name":"WAMAKKO","isActive":1}
+{"code":"22","stateCode":"SO","name":"WURNO","isActive":1}
+{"code":"23","stateCode":"SO","name":"YABO","isActive":1}
+{"code":"01","stateCode":"TA","name":"ARDO - KOLA","isActive":1}
+{"code":"02","stateCode":"TA","name":"BALI","isActive":1}
+{"code":"03","stateCode":"TA","name":"DONGA","isActive":1}
+{"code":"04","stateCode":"TA","name":"GASHAKA","isActive":1}
+{"code":"05","stateCode":"TA","name":"GASSOL","isActive":1}
+{"code":"06","stateCode":"TA","name":"IBI","isActive":1}
+{"code":"07","stateCode":"TA","name":"JALINGO","isActive":1}
+{"code":"08","stateCode":"TA","name":"KARIM-LAMIDO","isActive":1}
+{"code":"09","stateCode":"TA","name":"KURMI","isActive":1}
+{"code":"10","stateCode":"TA","name":"LAU","isActive":1}
+{"code":"11","stateCode":"TA","name":"SARDAUNA","isActive":1}
+{"code":"12","stateCode":"TA","name":"TAKUM","isActive":1}
+{"code":"13","stateCode":"TA","name":"USSA","isActive":1}
+{"code":"14","stateCode":"TA","name":"WUKARI","isActive":1}
+{"code":"15","stateCode":"TA","name":"YORRO","isActive":1}
+{"code":"16","stateCode":"TA","name":"ZING","isActive":1}
+{"code":"01","stateCode":"YO","name":"BADE","isActive":1}
+{"code":"02","stateCode":"YO","name":"BURSARI","isActive":1}
+{"code":"03","stateCode":"YO","name":"DAMATURU","isActive":1}
+{"code":"04","stateCode":"YO","name":"FIKA","isActive":1}
+{"code":"05","stateCode":"YO","name":"FUNE","isActive":1}
+{"code":"06","stateCode":"YO","name":"GEIDAM","isActive":1}
+{"code":"07","stateCode":"YO","name":"GUJBA","isActive":1}
+{"code":"08","stateCode":"YO","name":"GULANI","isActive":1}
+{"code":"09","stateCode":"YO","name":"JAKUSKO","isActive":1}
+{"code":"10","stateCode":"YO","name":"KARASAWA","isActive":1}
+{"code":"11","stateCode":"YO","name":"MACHINA","isActive":1}
+{"code":"12","stateCode":"YO","name":"NANGERE","isActive":1}
+{"code":"13","stateCode":"YO","name":"NGURU","isActive":1}
+{"code":"14","stateCode":"YO","name":"POTISKUM","isActive":1}
+{"code":"15","stateCode":"YO","name":"TARMUWA","isActive":1}
+{"code":"16","stateCode":"YO","name":"YUNUSARI","isActive":1}
+{"code":"17","stateCode":"YO","name":"YUSUFARI","isActive":1}
+{"code":"01","stateCode":"ZA","name":"ANKA","isActive":1}
+{"code":"02","stateCode":"ZA","name":"BAKURA","isActive":1}
+{"code":"03","stateCode":"ZA","name":"BIRNIN MAGAJI","isActive":1}
+{"code":"04","stateCode":"ZA","name":"BUKKUYUM","isActive":1}
+{"code":"05","stateCode":"ZA","name":"BUNGUDU","isActive":1}
+{"code":"06","stateCode":"ZA","name":"GUMMI","isActive":1}
+{"code":"07","stateCode":"ZA","name":"GUSAU","isActive":1}
+{"code":"08","stateCode":"ZA","name":"KAURA NAMODA","isActive":1}
+{"code":"09","stateCode":"ZA","name":"MARADUN","isActive":1}
+{"code":"10","stateCode":"ZA","name":"MARU","isActive":1}
+{"code":"11","stateCode":"ZA","name":"SHINKAFI","isActive":1}
+{"code":"12","stateCode":"ZA","name":"TALATA MAFARA","isActive":1}
+{"code":"13","stateCode":"ZA","name":"TSAFE","isActive":1}
+{"code":"14","stateCode":"ZA","name":"ZURMI","isActive":1}

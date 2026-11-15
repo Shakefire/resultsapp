@@ -1,0 +1,172 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "electoral-results-v2",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // ── Global Environment Variables ──────────────────────────────────────────
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_NAME": "Smart Electoral Results V2",
+    "API_VERSION": "v2"
+  },
+
+  // ── Development / Default Bindings ────────────────────────────────────────
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "electoral-results-v2",
+      "database_id": "ef9179fa-7c3c-4509-94a5-ea8ddd5428c9",
+      "migrations_dir": "drizzle"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "EVIDENCE",
+      "bucket_name": "electoral-evidence-v2"
+    }
+  ],
+
+  "kv_namespaces": [
+    {
+      "binding": "SESSIONS",
+      "id": "a06f54afa1264dcdb4015aae50a58196"
+    }
+  ],
+
+  "queues": {
+    "producers": [
+      {
+        "binding": "COLLATION_ALERTS_QUEUE",
+        "queue": "electoral-collation-alerts-v2"
+      },
+      {
+        "binding": "COLLATION_DLQ",
+        "queue": "electoral-collation-dlq-v2"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "electoral-collation-alerts-v2",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "dead_letter_queue": "electoral-collation-dlq-v2"
+      }
+    ]
+  },
+
+  "triggers": {
+    "crons": ["0 2 * * *"]
+  },
+
+  "observability": {
+    "enabled": true
+  },
+
+  // ── Staging Environment ───────────────────────────────────────────────────
+  "env": {
+    "staging": {
+      "name": "electoral-results-v2-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_NAME": "Smart Electoral Results V2 [STAGING]",
+        "API_VERSION": "v2"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "electoral-results-v2-staging",
+          "database_id": "PLACEHOLDER_STAGING_D1_ID",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "EVIDENCE",
+          "bucket_name": "electoral-evidence-v2-staging"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SESSIONS",
+          "id": "PLACEHOLDER_STAGING_KV_ID"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "COLLATION_ALERTS_QUEUE",
+            "queue": "electoral-collation-alerts-v2-staging"
+          },
+          {
+            "binding": "COLLATION_DLQ",
+            "queue": "electoral-collation-dlq-v2-staging"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "electoral-collation-alerts-v2-staging",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "electoral-collation-dlq-v2-staging"
+          }
+        ]
+      }
+    },
+
+    // ── Production Environment ────────────────────────────────────────────────
+    "production": {
+      "name": "electoral-results-v2-production",
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_NAME": "Smart Electoral Results V2",
+        "API_VERSION": "v2"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "electoral-results-v2-production",
+          "database_id": "PLACEHOLDER_PRODUCTION_D1_ID",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "EVIDENCE",
+          "bucket_name": "electoral-evidence-v2-production"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SESSIONS",
+          "id": "PLACEHOLDER_PRODUCTION_KV_ID"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "COLLATION_ALERTS_QUEUE",
+            "queue": "electoral-collation-alerts-v2-production"
+          },
+          {
+            "binding": "COLLATION_DLQ",
+            "queue": "electoral-collation-dlq-v2-production"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "electoral-collation-alerts-v2-production",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "dead_letter_queue": "electoral-collation-dlq-v2-production"
+          }
+        ]
+      }
+    }
+  }
+}
