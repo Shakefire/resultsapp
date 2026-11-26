@@ -31,6 +31,7 @@ class _AdminAccountProvisionScreenState
       widget.service ?? AdminAccountService();
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _userIdController = TextEditingController();
 
   bool get _isSuperAdmin => widget.actingUser?.role == UserRole.superAdmin;
   bool get _isStateAdminDelegated =>
@@ -124,6 +125,7 @@ class _AdminAccountProvisionScreenState
   @override
   void dispose() {
     _nameController.dispose();
+    _userIdController.dispose();
     super.dispose();
   }
 
@@ -259,6 +261,7 @@ class _AdminAccountProvisionScreenState
     try {
       final account = await _service.createAccount(
         fullName: _nameController.text,
+        loginId: _userIdController.text.trim().isNotEmpty ? _userIdController.text.trim() : null,
         role: _role,
         stateCode: _state!,
         lgaCode: _needsLga ? _lga : null,
@@ -318,6 +321,16 @@ class _AdminAccountProvisionScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Account details', style: AppTextStyles.sectionTitle()),
+              const SizedBox(height: AppSpacing.md),
+              TextFormField(
+                controller: _userIdController,
+                decoration: const InputDecoration(
+                  labelText: 'User ID / Login ID (Optional)',
+                  hintText: 'e.g. officer.amac.01 (auto-generated if empty)',
+                  prefixIcon: Icon(Icons.badge_outlined),
+                ),
+                textInputAction: TextInputAction.next,
+              ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: _nameController,

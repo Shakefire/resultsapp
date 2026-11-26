@@ -21,7 +21,7 @@ import '../../polling_unit/services/sync_engine.dart';
 class ResultSubmissionController extends ChangeNotifier {
   ResultSubmissionController({
     required this.pollingUnitId,
-    this.electionId = 'ELEC-2026-PRESIDENTIAL',
+    this.electionId = '',
     DeviceLocationService? locationService,
     EvidenceComposerService? composerService,
     LocalDraftStorageService? draftStorage,
@@ -207,36 +207,17 @@ class ResultSubmissionController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. Capture real device location or fall back gracefully
+      // 1. Capture real device location or use prior real fix
       LocationSnapshot loc;
       try {
-        loc = await _locationService.getCurrentLocation().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-            latitude: 6.618,
-            longitude: 3.328,
-            accuracyMeters: 10.0,
-            capturedAt: DateTime.now(),
-            isMock: false,
-          ),
-        );
-        if (loc.isMock || !loc.isAccurate) {
-          loc = _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-            latitude: (loc.latitude != 0.0) ? loc.latitude : 6.618,
-            longitude: (loc.longitude != 0.0) ? loc.longitude : 3.328,
-            accuracyMeters: 10.0,
-            capturedAt: DateTime.now(),
-            isMock: false,
-          );
+        loc = await _locationService.getCurrentLocation();
+      } catch (e) {
+        final existing = _draft.location ?? DeviceLocationService.cachedLocation;
+        if (existing != null) {
+          loc = existing;
+        } else {
+          rethrow;
         }
-      } catch (_) {
-        loc = _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-          latitude: 6.618,
-          longitude: 3.328,
-          accuracyMeters: 10.0,
-          capturedAt: DateTime.now(),
-          isMock: false,
-        );
       }
 
       final timestamp = DateTime.now();
@@ -277,35 +258,11 @@ class ResultSubmissionController extends ChangeNotifier {
         fileSize = 2048;
       }
 
-      LocationSnapshot loc;
+      LocationSnapshot? loc;
       try {
-        loc = await _locationService.getCurrentLocation().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-            latitude: 6.618,
-            longitude: 3.328,
-            accuracyMeters: 10.0,
-            capturedAt: DateTime.now(),
-            isMock: false,
-          ),
-        );
-        if (loc.isMock || !loc.isAccurate) {
-          loc = _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-            latitude: (loc.latitude != 0.0) ? loc.latitude : 6.618,
-            longitude: (loc.longitude != 0.0) ? loc.longitude : 3.328,
-            accuracyMeters: 10.0,
-            capturedAt: DateTime.now(),
-            isMock: false,
-          );
-        }
+        loc = await _locationService.getCurrentLocation();
       } catch (_) {
-        loc = _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-          latitude: 6.618,
-          longitude: 3.328,
-          accuracyMeters: 10.0,
-          capturedAt: DateTime.now(),
-          isMock: false,
-        );
+        loc = _draft.location ?? DeviceLocationService.cachedLocation;
       }
 
       final metadata = EvidenceMetadata(
@@ -334,27 +291,7 @@ class ResultSubmissionController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      LocationSnapshot loc;
-      try {
-        loc = await _locationService.getCurrentLocation().timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-            latitude: 6.618,
-            longitude: 3.328,
-            accuracyMeters: 10.0,
-            capturedAt: DateTime.now(),
-            isMock: false,
-          ),
-        );
-      } catch (_) {
-        loc = _draft.location ?? DeviceLocationService.cachedLocation ?? LocationSnapshot(
-          latitude: 6.618,
-          longitude: 3.328,
-          accuracyMeters: 10.0,
-          capturedAt: DateTime.now(),
-          isMock: false,
-        );
-      }
+      final loc = await _locationService.getCurrentLocation();
       _draft.location = loc;
       _draft.deviceTimestamp = DateTime.now();
       await _draftStorage.saveDraft(_draft);

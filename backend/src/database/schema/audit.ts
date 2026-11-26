@@ -104,3 +104,16 @@ export const adminNotifications = sqliteTable(
     submissionIdx: index("idx_notifications_submission").on(table.submissionId),
   })
 );
+
+/**
+ * 5. Strongly Coordinated Distributed Rate Limit Counters
+ */
+export const rateLimitCoordinators = sqliteTable(
+  "rate_limit_coordinators",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    windowStart: integer("window_start").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+  }
+);

@@ -2,12 +2,13 @@
 // Multi-Assignment Duty Management Endpoints (/api/v2/assignments)
 
 import { Hono } from 'hono';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
 import type { Env } from '../../types/env';
 import { createDb } from '../../database/client';
 import { authMiddleware, type AuthVariables } from '../../middleware/auth';
 import { isSuperAdmin, hasGeographicAuthority, canProvisionTarget } from '../../middleware/rbac';
 import { userAssignments, users, CANONICAL_ROLES, type CanonicalRole } from '../../database/schema/users';
+import { auditEvents } from '../../database/schema/audit';
 import { elections } from '../../database/schema/elections';
 import { states, lgas, wards, pollingUnits } from '../../database/schema/geography';
 
@@ -123,7 +124,11 @@ assignmentsRouter.post('/', async (c) => {
     );
   }
 
-  const { userId, role, electionId, stateCode, lgaCode, wardCode, pollingUnitCode } = body;
+  const { userId, role: rawRole, electionId, stateCode, lgaCode, wardCode, pollingUnitCode } = body;
+
+  let role = rawRole;
+  if (role === 'POLLING_UNIT_STAFF' || role === 'polling_unit_staff') role = 'ELECTION_OFFICER';
+  if (role === 'WARD_ADMIN' || role === 'ward_admin') role = 'WARD_SUPERVISOR';
 
   if (!userId || !role) {
     return c.json(
@@ -335,27 +340,80 @@ assignmentsRouter.post('/', async (c) => {
     );
   }
 
-  const assignmentId = crypto.randomUUID();
-  await db.insert(userAssignments).values({
-    id: assignmentId,
-    userId,
-    role: role as CanonicalRole,
-    electionId: electionId || null,
-    stateCode: targetScope.stateCode,
-    lgaCode: targetScope.lgaCode,
-    wardCode: targetScope.wardCode,
-    pollingUnitCode: targetScope.pollingUnitCode,
-    isActive: 1,
-    createdBy: caller.id,
-  });
+  // 6. Check for duplicate active assignment
+  const duplicateConditions = [
+    eq(userAssignments.userId, userId),
+    eq(userAssignments.role, role as CanonicalRole),
+    eq(userAssignments.isActive, 1),
+  ];
+  if (targetScope.stateCode) {
+    duplicateConditions.push(eq(userAssignments.stateCode, targetScope.stateCode));
+  } else {
+    duplicateConditions.push(isNull(userAssignments.stateCode));
+  }
+  if (targetScope.lgaCode) {
+    duplicateConditions.push(eq(userAssignments.lgaCode, targetScope.lgaCode));
+  } else {
+    duplicateConditions.push(isNull(userAssignments.lgaCode));
+  }
+  if (targetScope.wardCode) {
+    duplicateConditions.push(eq(userAssignments.wardCode, targetScope.wardCode));
+  } else {
+    duplicateConditions.push(isNull(userAssignments.wardCode));
+  }
+  if (targetScope.pollingUnitCode) {
+    duplicateConditions.push(eq(userAssignments.pollingUnitCode, targetScope.pollingUnitCode));
+  } else {
+    duplicateConditions.push(isNull(userAssignments.pollingUnitCode));
+  }
 
-  await authService.logAudit({
-    actorId: caller.id,
-    action: 'DUTY_ASSIGNED',
-    entityType: 'user_assignment',
-    entityId: assignmentId,
-    reason: `Assigned role ${role} to user ${userId} in scope ${JSON.stringify(targetScope)}`,
-  });
+  const [existingDuplicate] = await db
+    .select()
+    .from(userAssignments)
+    .where(and(...duplicateConditions))
+    .limit(1);
+
+  if (existingDuplicate) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'DUPLICATE_ACTIVE_ASSIGNMENT',
+          message: `User already holds an active ${role} assignment for this jurisdiction.`,
+        },
+      },
+      409
+    );
+  }
+
+  const assignmentId = crypto.randomUUID();
+  const auditId = crypto.randomUUID();
+  const now = new Date().toISOString();
+
+  await db.batch([
+    db.insert(userAssignments).values({
+      id: assignmentId,
+      userId,
+      role: role as CanonicalRole,
+      electionId: electionId || null,
+      stateCode: targetScope.stateCode,
+      lgaCode: targetScope.lgaCode,
+      wardCode: targetScope.wardCode,
+      pollingUnitCode: targetScope.pollingUnitCode,
+      isActive: 1,
+      createdBy: caller.id,
+      createdAt: now,
+    }),
+    db.insert(auditEvents).values({
+      id: auditId,
+      actorId: caller.id,
+      action: 'DUTY_ASSIGNED',
+      entityType: 'user_assignment',
+      entityId: assignmentId,
+      reason: `Assigned role ${role} to user ${userId} in scope ${JSON.stringify(targetScope)}`,
+      createdAt: now,
+    }),
+  ]);
 
   return c.json(
     {
@@ -439,17 +497,23 @@ assignmentsRouter.patch('/:id', async (c) => {
     );
   }
 
-  await db.update(userAssignments).set(updates).where(eq(userAssignments.id, assignmentId));
+  const auditId = crypto.randomUUID();
+  const now = new Date().toISOString();
 
-  await authService.logAudit({
-    actorId: caller.id,
-    action: 'DUTY_ASSIGNMENT_UPDATED',
-    entityType: 'user_assignment',
-    entityId: assignmentId,
-    reason: `Updated assignment fields: ${Object.keys(updates).join(', ')}`,
-    beforeJson: JSON.stringify(existing),
-    afterJson: JSON.stringify({ ...existing, ...updates }),
-  });
+  await db.batch([
+    db.update(userAssignments).set(updates).where(eq(userAssignments.id, assignmentId)),
+    db.insert(auditEvents).values({
+      id: auditId,
+      actorId: caller.id,
+      action: 'DUTY_ASSIGNMENT_UPDATED',
+      entityType: 'user_assignment',
+      entityId: assignmentId,
+      reason: `Updated assignment fields: ${Object.keys(updates).join(', ')}`,
+      beforeJson: JSON.stringify(existing),
+      afterJson: JSON.stringify({ ...existing, ...updates }),
+      createdAt: now,
+    }),
+  ]);
 
   const [updated] = await db
     .select()
@@ -506,18 +570,45 @@ assignmentsRouter.delete('/:id', async (c) => {
     );
   }
 
-  await db
-    .update(userAssignments)
-    .set({ isActive: 0 })
-    .where(eq(userAssignments.id, assignmentId));
+  const permanent = c.req.query('permanent') === 'true';
+  const auditId = crypto.randomUUID();
+  const now = new Date().toISOString();
 
-  await authService.logAudit({
-    actorId: caller.id,
-    action: 'DUTY_DEACTIVATED',
-    entityType: 'user_assignment',
-    entityId: assignmentId,
-    reason: `Assignment deactivated by ${caller.loginId}`,
-  });
+  if (permanent) {
+    await db.batch([
+      db.delete(userAssignments).where(eq(userAssignments.id, assignmentId)),
+      db.insert(auditEvents).values({
+        id: auditId,
+        actorId: caller.id,
+        action: 'DUTY_REMOVED',
+        entityType: 'user_assignment',
+        entityId: assignmentId,
+        reason: `Assignment permanently removed by ${caller.loginId}`,
+        createdAt: now,
+      }),
+    ]);
+
+    return c.json({
+      success: true,
+      message: 'Assignment permanently removed.',
+    });
+  }
+
+  await db.batch([
+    db
+      .update(userAssignments)
+      .set({ isActive: 0 })
+      .where(eq(userAssignments.id, assignmentId)),
+    db.insert(auditEvents).values({
+      id: auditId,
+      actorId: caller.id,
+      action: 'DUTY_DEACTIVATED',
+      entityType: 'user_assignment',
+      entityId: assignmentId,
+      reason: `Assignment deactivated by ${caller.loginId}`,
+      createdAt: now,
+    }),
+  ]);
 
   return c.json({
     success: true,

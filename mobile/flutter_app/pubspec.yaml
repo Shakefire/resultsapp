@@ -25,6 +25,8 @@ dependencies:
   video_player: ^2.9.2
   sqflite: ^2.4.6
   sqflite_common_ffi: ^2.4.7
+  http: ^1.6.0
+  flutter_secure_storage: ^10.3.4
 
 dev_dependencies:
   flutter_test:

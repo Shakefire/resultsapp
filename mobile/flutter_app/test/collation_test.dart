@@ -12,7 +12,7 @@ import 'package:smart_electoral_results_app/features/polling_unit/controllers/po
 import 'package:smart_electoral_results_app/features/polling_unit/models/polling_unit_assignment.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/models/result_submission.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/presentation/screens/results_tab_screen.dart';
-import 'package:smart_electoral_results_app/features/polling_unit/repositories/mock_polling_unit_repository.dart';
+import 'mocks/mock_polling_unit_repository.dart';
 
 class MockCollationService extends CollationRemoteService {
   MockCollationService({this.mockOverview, this.recalculateResult = true});

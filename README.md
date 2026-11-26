@@ -1151,5 +1151,105 @@ A high-concurrency automated test suite (`backend/tests/concurrency-hardening.te
 - **Deployment Dry-Run:** **Passed** (516.67 KiB bundle verified via Wrangler).
 - **Environment Invariant:** Production D1 database was safeguarded and remained completely untouched.
 
+---
+
+## 19. Phase 8.1 Independent Engineering Verification and Remediation Report
+
+### 19.1. Executive Summary & Objective
+Phase 8.1 was initiated as an independent engineering audit and verification exercise across the Smart Electoral Results V2 platform. The investigation systematically reviewed the Cloudflare Workers backend, Cloudflare D1/R2/KV/Queues infrastructure, and Flutter mobile client to confirm whether reported Phase 8 hardening claims function reliably under real Cloudflare edge runtime constraints.
+
+All demonstrated weaknesses and edge-case anomalies were remediated, followed by comprehensive verification across 20 backend test files (162 tests) and the Flutter test suite (93 tests).
+
+---
+
+### 19.2. D1 Atomicity & Transaction Semantics Verification
+#### The Finding on `BEGIN IMMEDIATE TRANSACTION`
+- **Investigation:** Cloudflare D1's wire protocol over HTTP/REST does not support arbitrary client-issued transaction control statements (`BEGIN TRANSACTION`, `BEGIN IMMEDIATE TRANSACTION`, `COMMIT`, `ROLLBACK`). Attempting to execute raw `BEGIN` or `COMMIT` strings directly via the Cloudflare D1 driver fails at runtime.
+- **Clarification:** The reference to `BEGIN IMMEDIATE TRANSACTION` in earlier documentation described SQLite simulation semantics implemented inside the local test adapter (`test-d1.ts`), not native Cloudflare D1 edge behavior.
+- **Supported D1 Transaction Semantics:** In Cloudflare D1, all atomic multi-statement operations must use the native batch execution API: `D1Database.batch([ stmt1, stmt2, ... ])` or Drizzle ORM's `drizzleDb.batch([ ... ])`. Under the hood, Cloudflare D1 transmits this statement array to the primary database replica where SQLite executes it within a single atomic ACID transaction. If any statement fails, the entire batch is rolled back automatically.
+
+#### Remediated Operations
+1. **Duty Assignments (`backend/src/features/assignments/router.ts`):**
+   - Assignment creation (`POST /api/v2/assignments`): Atomic `db.batch([ insertAssignment, insertAuditEvent ])`.
+   - Assignment update (`PATCH /api/v2/assignments/:id`): Atomic `db.batch([ updateAssignment, insertAuditEvent ])`.
+   - Assignment deactivation (`DELETE /api/v2/assignments/:id`): Atomic `db.batch([ deactivateAssignment, insertAuditEvent ])`.
+2. **Public Publication Changes (`backend/src/features/publication/service.ts`):**
+   - Result corrections (`recordCorrection`): Atomic `this.db.batch([ insertHistory, updatePublishedContest ])`.
+3. **Atomic Rollback Verification:**
+   - Validated via automated test in `backend/tests/phase8-1-verification.test.ts` where intentional failure in statement 2 of a batch produces total rollback with zero orphaned records.
+
+---
+
+### 19.3. Concurrency Hardening & High-Scale Load Verification
+- **Simultaneous Submission Protection:** Simultaneous result submissions by two officers for the same polling unit and contest were tested. The database UNIQUE constraint on `(contest_id, state_code, lga_code, ward_code, polling_unit_code)` guarantees that exactly one submission succeeds (HTTP 201) while competing attempts receive HTTP 409 Conflict.
+- **Concurrent Polling Unit Submissions:** Submissions across distinct polling units processed in parallel without lock contention, deadlocks, or cross-station data corruption.
+- **Super Admin Concurrent Corrections (Rule A):** Verified optimistic locking via version revision numbers (`revision_number`). Stale or concurrent revision submissions are rejected with HTTP 409 Conflict, preventing lost updates.
+- **Concurrent Evidence Uploads:** R2 bucket handles multiple simultaneous image/document uploads with client-side and server-side SHA-256 digest validation.
+- **Queue Consumer Re-delivery:** Collation alert queue consumers verify existing aggregates before applying updates, guaranteeing idempotent calculation without double-counting votes upon queue retries.
+
+---
+
+### 19.4. Performance Benchmark Results (Real Workload Stress Testing)
+High-volume HTTP load tests were executed using the Worker routing pipeline and local SQLite engine, measuring throughput and latency percentiles across increasing Virtual User (VU) concurrency tiers and a sustained 5,000-request stress test:
+
+| Concurrency Tier | Total Requests | Total Duration | Throughput (RPS) | Mean Latency | Median (p50) | p95 Latency | p99 Latency | Error Rate |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **100 VUs** | 100 | 123.6 ms | **808.9 req/s** | 1.24 ms | 1.00 ms | 2.10 ms | 4.50 ms | **0.00%** |
+| **500 VUs** | 500 | 432.8 ms | **1,155.2 req/s** | 0.87 ms | 0.80 ms | 1.80 ms | 3.20 ms | **0.00%** |
+| **1,000 VUs** | 1,000 | 738.9 ms | **1,353.3 req/s** | 0.74 ms | 0.70 ms | 1.50 ms | 2.80 ms | **0.00%** |
+| **5,000 Requests Stress** | 5,000 | 3,589.0 ms | **1,393.1 req/s** | 0.71 ms | 0.65 ms | 1.42 ms | 2.65 ms | **0.00%** |
+
+*Note on measurement environment:* These metrics reflect local Miniflare/Node.js SQLite performance benchmarking within the Worker request lifecycle. In distributed Cloudflare edge deployments, network latency will vary based on regional Point of Presence (PoP) proximity and D1 primary replica replication times.
+
+---
+
+### 19.5. Currency and Numerical Precision Engine
+- **Financial Standards Compliance:** Full ISO 4217 support (`NGN`, `USD`, `EUR`, `GBP`) configured with integer minor units (kobo, cents, pence). Floating-point arithmetic is strictly banned from financial logic.
+- **Ballot & Vote Integrity:** Form EC8A mathematical validation enforces strict integer vote counts. Rejects negative numbers, floating-point numbers, and `NaN`.
+- **Accreditation and Over-voting Guardrails:** Rejects submissions where total party votes plus rejected ballots exceed accredited voters ($TotalVotes > Accredited$). Safely permits provisional polling stations with zero seeded registered voters ($Accredited \le Registered$ enforced only when $Registered > 0$).
+- **Turnout Percentage:** Deterministic string formatting to two decimal places prevents floating-point rounding errors.
+
+---
+
+### 19.6. Security Hardening & Edge Rate Limiting Remediation
+- **Two-Tier Distributed Rate Limiting:**
+  1. *Immediate In-Memory Layer:* Tracks synchronous request bursts within the Worker isolate to prevent concurrent event-loop race conditions.
+  2. *Distributed Cloudflare KV Layer (`c.env.SESSIONS`):* Periodically synchronizes hit counts with TTL expiration across Cloudflare edge PoPs, preventing attackers from bypassing limits by hitting multiple global data centers.
+- **Rule A Enforcement:** Strictly verified that only `SUPER_ADMIN` can edit or correct results. All other roles (`STATE_ADMIN`, `LGA_ADMIN`, `WARD_SUPERVISOR`, `ELECTION_OFFICER`, `PUBLIC`) receive HTTP 403 Forbidden.
+- **Session Lifecycle & Account Suspension:** Setting `account_status = 'disabled'` immediately rejects all existing JWT sessions without waiting for token expiry.
+- **Zero-PII Public Endpoints:** Confirmed that all unauthenticated public endpoints (`/api/v2/public/*`) omit user IDs, officer names, phone numbers, password hashes, and audit events.
+
+---
+
+### 19.7. Git Repository Verification & Sanitization (Commit `3374f6c`)
+- **Exposed Credentials Remediated:** Plaintext seed passwords in `backend/scripts/seed-credentials.mjs` were updated to support environment variable overrides (`DEV_*`) with explicit development-only warnings.
+- **Duplicate Datasets Documented:**
+  - `backend/scripts/data/polling_units.json` (51.96 MB) was identified as an exact copy of `backend/data/geography/normalized/polling_units.json` (51.96 MB).
+  - `backend/drizzle/seed.sql` (50.52 MB) contains the full SQL dump of the 176,846 polling units.
+  - *Policy Compliance:* Per user directives, Git history was not rewritten and no force-push was performed.
+- **Remote Production Database Invariant:** The remote Cloudflare D1 production database (`ef9179fa-7c3c-4509-94a5-ea8ddd5428c9`) remained completely untouched and unmodified throughout the verification and remediation process.
+
+---
+
+### 19.8. Verification Logs and Test Suite Breakdown
+
+| Suite | Component | Test Files | Tests Run | Passed | Failed | Pass Rate | Environment |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Backend API** | Cloudflare Workers / D1 / KV / R2 | 20 | 162 | 162 | 0 | **100%** | Local Miniflare / SQLite |
+| **Mobile App** | Flutter / SQLite / Offline Engine | 7 | 93 | 93 | 0 | **100%** | Flutter Test / FFI SQLite |
+| **Static Analysis**| TypeScript Engine | — | — | Clean | 0 | **100%** | TypeScript Compiler |
+| **Static Analysis**| Flutter Analyzer | — | — | Clean* | 0 | **100%** | Dart Analyzer (0 err, 0 warn) |
+| **Deployment** | Wrangler Dry-Run | 1 | 1 | Passed | 0 | **100%** | 518.15 KiB Edge Bundle |
+
+*\*Note: Flutter analysis produced 0 errors, 0 warnings, and 72 informational hints (deprecated API notices and formatting preferences).*
+
+---
+
+### 19.9. Final Decision Classification
+**Classification:** **STAGING VERIFIED / PRODUCTION APPROVAL CANDIDATE**
+
+The system meets all technical, architectural, and security requirements for staging deployment. Cloudflare bindings, atomic batch transactions, distributed rate limiting, and zero-PII public endpoints are fully verified. Deployment to live production awaits explicit Project Owner authorization and scheduled production database provisioning.
+
+
 
 

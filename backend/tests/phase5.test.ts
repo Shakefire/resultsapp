@@ -381,4 +381,122 @@ describe('Phase 5 Offline Synchronization & Revalidation (/api/v2/sync & /api/v2
     expect(json.data.items[0].confirmationCode).toMatch(/^INEC-EC8A-/);
     expect(json.data.items[1].status).toBe('not_submitted');
   });
+
+  it('POST /api/v2/results rejects duplicate idempotency key with conflicting payload (409 IDEMPOTENCY_KEY_PAYLOAD_MISMATCH)', async () => {
+    const { env } = createTestEnv();
+    const token = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+
+    const basePayload = {
+      contestId: 'CONT-PRES-2027',
+      stateCode: 'FC',
+      lgaCode: '06',
+      wardCode: '01',
+      pollingUnitCode: '001',
+      registeredVoters: 500,
+      accreditedVoters: 250,
+      rejectedBallots: 5,
+      partyVotes: [{ partyId: 'party-apc', voteCount: 145 }, { partyId: 'party-lp', voteCount: 100 }],
+    };
+
+    // First attempt with Idempotency-Key
+    const req1 = new Request('http://localhost/api/v2/results', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'IDEM-CONFLICT-KEY-001',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(basePayload),
+    });
+    const res1 = await app.fetch(req1, env);
+    expect(res1.status).toBe(201);
+
+    // Second attempt with SAME Idempotency-Key but DIFFERENT figures
+    const conflictingPayload = {
+      ...basePayload,
+      accreditedVoters: 260,
+      partyVotes: [{ partyId: 'party-apc', voteCount: 155 }, { partyId: 'party-lp', voteCount: 100 }],
+    };
+    const req2 = new Request('http://localhost/api/v2/results', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'IDEM-CONFLICT-KEY-001',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(conflictingPayload),
+    });
+    const res2 = await app.fetch(req2, env);
+
+    expect(res2.status).toBe(409);
+    const json2: any = await res2.json();
+    expect(json2.success).toBe(false);
+    expect(json2.error.code).toBe('IDEMPOTENCY_KEY_PAYLOAD_MISMATCH');
+  });
+
+  it('GET /api/v2/sync/pull rejects unauthorized or expired tokens with 401 UNAUTHORIZED', async () => {
+    const { env } = createTestEnv();
+
+    const req = new Request('http://localhost/api/v2/sync/pull', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer expired-or-invalid-jwt-token' },
+    });
+    const res = await app.fetch(req, env);
+
+    expect(res.status).toBe(401);
+    const json: any = await res.json();
+    expect(json.success).toBe(false);
+  });
+
+  it('POST /api/v2/evidence/upload and POST /api/v2/evidence/:id/verify verifies SHA-256 integrity against storage', async () => {
+    const { env } = createTestEnv();
+    const token = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+
+    // 1. Upload mock photo evidence
+    const mockBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01, 0x02, 0x03]);
+    const hashBuf = await crypto.subtle.digest('SHA-256', mockBytes);
+    const expectedSha256 = Array.from(new Uint8Array(hashBuf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    const base64Content = btoa(String.fromCharCode(...mockBytes));
+
+    const uploadReq = new Request('http://localhost/api/v2/evidence/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        fileBase64: base64Content,
+        mimeType: 'image/png',
+        evidenceType: 'result_photo',
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+      }),
+    });
+    const uploadRes = await app.fetch(uploadReq, env);
+    expect(uploadRes.status).toBe(201);
+    const uploadJson: any = await uploadRes.json();
+    expect(uploadJson.success).toBe(true);
+    const evidenceId = uploadJson.data.id || uploadJson.data.evidenceId;
+    expect(uploadJson.data.sha256).toBe(expectedSha256);
+
+    // 2. Trigger server-side SHA-256 verification
+    const verifyReq = new Request(`http://localhost/api/v2/evidence/${evidenceId}/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const verifyRes = await app.fetch(verifyReq, env);
+    expect(verifyRes.status).toBe(200);
+    const verifyJson: any = await verifyRes.json();
+    expect(verifyJson.success).toBe(true);
+    expect(verifyJson.data.verificationStatus).toBe('verified');
+    expect(verifyJson.data.sha256).toBe(expectedSha256);
+  });
 });

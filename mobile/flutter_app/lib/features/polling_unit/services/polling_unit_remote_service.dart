@@ -1,9 +1,9 @@
 // lib/features/polling_unit/services/polling_unit_remote_service.dart
-// V2 Polling Unit Remote Service: Result Submission, Receipts, and History
+// Production Polling Unit Remote Service: Result Submission, Receipts, and History
 
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../../../core/services/api_client.dart';
 import '../../result_submission/models/evidence_metadata.dart';
 import '../../result_submission/models/location_snapshot.dart';
 import '../../result_submission/models/result_figures.dart';
@@ -29,53 +29,98 @@ class RemoteSubmissionReceipt {
 }
 
 class PollingUnitRemoteService {
-  PollingUnitRemoteService({this.baseUrl = 'http://127.0.0.1:8787'});
+  PollingUnitRemoteService({
+    ApiClient? apiClient,
+    String? baseUrl,
+  }) : _apiClient = apiClient ?? ApiClient(baseUrl: baseUrl);
 
-  final String baseUrl;
-  static final List<Map<String, dynamic>> _inMemorySubmissions = [];
+  final ApiClient _apiClient;
 
   Future<Map<String, dynamic>> getMyRecords() async {
-    return {
-      'assignment': {
-        'pollingUnitId': 'PU-AMAC-W01-U001',
-        'pollingUnitName': 'City Centre Primary School',
-        'ward': 'City Centre',
-        'lga': 'AMAC',
-        'state': 'FCT',
-        'delimitationCode': 'FC-06-01-001',
-      },
-      'submissions': List<Map<String, dynamic>>.from(_inMemorySubmissions),
-    };
+    try {
+      final submissionsRes = await _apiClient.get('/api/v2/results/my-submissions');
+      final syncPullRes = await _apiClient.get('/api/v2/sync/pull');
+
+      final pullData = syncPullRes['data'] as Map<String, dynamic>? ?? {};
+      final assignments = (pullData['assignments'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .toList() ??
+          [];
+
+      final primary = assignments.firstWhere(
+        (a) => a['isActive'] == true && a['role'] == 'ELECTION_OFFICER',
+        orElse: () => assignments.isNotEmpty ? assignments.first : <String, dynamic>{},
+      );
+
+      final state = primary['stateCode'] as String?;
+      final lga = primary['lgaCode'] as String?;
+      final ward = primary['wardCode'] as String?;
+      final pu = primary['pollingUnitCode'] as String?;
+
+      final submissionsList = (submissionsRes['data'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .toList() ??
+          [];
+
+      final hasAssignment = state != null && state.isNotEmpty && pu != null && pu.isNotEmpty;
+
+      return {
+        'assignment': hasAssignment
+            ? {
+                'pollingUnitId': '$state-$lga-$ward-$pu',
+                'pollingUnitName': 'Polling Unit $pu',
+                'ward': 'Ward $ward',
+                'lga': 'LGA $lga',
+                'state': state,
+                'delimitationCode': '$state-$lga-$ward-$pu',
+              }
+            : null,
+        'submissions': submissionsList,
+      };
+    } catch (e) {
+      debugPrint('[PollingUnitRemoteService] getMyRecords network fallback: $e');
+      return {
+        'assignment': null,
+        'submissions': <Map<String, dynamic>>[],
+      };
+    }
   }
 
-  Future<Map<String, dynamic>> getAssignment(String pollingUnitId) async => {
-        'pollingUnitId': pollingUnitId,
-        'pollingUnitName': 'City Centre Primary School',
-        'ward': 'City Centre',
-        'lga': 'AMAC',
-        'state': 'FCT',
-        'delimitationCode': 'FC-06-01-001',
-      };
+  Future<Map<String, dynamic>> getAssignment(String pollingUnitId) async {
+    final records = await getMyRecords();
+    final assignment = records['assignment'] as Map<String, dynamic>?;
+    if (assignment == null) {
+      throw Exception('No assignment found for polling unit $pollingUnitId');
+    }
+    return assignment;
+  }
 
-  Future<List<Map<String, dynamic>>> getElections() async => [
-        {
-          'id': 'ELEC-GEN-2027',
-          'name': '2027 Nigeria General Elections',
-          'election_code': 'GEN-2027',
-          'status': 'open',
-        },
-      ];
+  Future<List<Map<String, dynamic>>> getElections() async {
+    try {
+      final res = await _apiClient.get('/api/v2/elections');
+      final list = (res['data'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .toList() ??
+          [];
+      return list;
+    } catch (e) {
+      debugPrint('[PollingUnitRemoteService] getElections fallback: $e');
+      return const [];
+    }
+  }
 
-  Future<List<Map<String, dynamic>>> getOpenElections() async => [
-        {
-          'id': 'ELEC-GEN-2027',
-          'name': '2027 Nigeria General Elections',
-          'election_code': 'GEN-2027',
-          'status': 'open',
-        },
-      ];
+  Future<List<Map<String, dynamic>>> getOpenElections() async {
+    final all = await getElections();
+    return all.where((e) => e['status'] == 'open').toList();
+  }
 
-  Future<String?> getOpenElectionCode() async => 'GEN-2027';
+  Future<String?> getOpenElectionCode() async {
+    final openList = await getOpenElections();
+    if (openList.isNotEmpty) {
+      return (openList.first['code'] ?? openList.first['election_code']) as String?;
+    }
+    return null;
+  }
 
   Future<RemoteSubmissionReceipt> submitResult({
     required String electionId,
@@ -84,117 +129,103 @@ class PollingUnitRemoteService {
     required EvidenceMetadata declarationVideo,
     required LocationSnapshot location,
     String? token,
+    String contestId = 'CONT-PRES-2027',
+    String stateCode = 'FC',
+    String lgaCode = '06',
+    String wardCode = '01',
+    String pollingUnitCode = '001',
     void Function(String message)? onProgress,
   }) async {
-    // 1. Progress: Step 1 - EC8A Photo Ingestion
+    final evidenceFileIds = <String>[];
+
+    // 1. Progress: Step 1 - EC8A Photo Ingestion to Cloudflare R2
     onProgress?.call('Uploading EC8A result sheet photo to R2...');
-    await Future.delayed(const Duration(milliseconds: 150));
-
-    // 2. Progress: Step 2 - Declaration Video Ingestion
-    onProgress?.call('Uploading official declaration video to R2...');
-    await Future.delayed(const Duration(milliseconds: 150));
-
-    // 3. Progress: Step 3 - Transmitting Result & Verification
-    onProgress?.call('Verifying ballot arithmetic and transmitting result...');
-    await Future.delayed(const Duration(milliseconds: 150));
-
-    // Try live HTTP transmission if running on mobile/desktop with active backend
-    if (!kIsWeb && token != null && token.isNotEmpty) {
+    if (resultPhoto.localPath.isNotEmpty) {
       try {
-        final client = HttpClient();
-        client.connectionTimeout = const Duration(seconds: 5);
-        final uri = Uri.parse('$baseUrl/api/v2/results');
-        final request = await client.postUrl(uri);
-        request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-
-        final payload = {
-          'contestId': 'CONT-PRES-2027',
-          'stateCode': 'FC',
-          'lgaCode': '06',
-          'wardCode': '01',
-          'pollingUnitCode': '001',
-          'registeredVoters': figures.registeredVoters,
-          'accreditedVoters': figures.accreditedVoters,
-          'ballotsIssued': figures.ballotPapersIssued,
-          'ballotsUnused': figures.ballotPapersUnused,
-          'spoiledBallots': figures.spoiledBallots,
-          'rejectedBallots': figures.rejectedVotes,
-          'partyVotes': figures.partyVotes.entries
-              .map((e) => {'partyId': 'party-${e.key.toLowerCase()}', 'voteCount': e.value})
-              .toList(),
-        };
-
-        request.write(jsonEncode(payload));
-        final response = await request.close();
-        if (response.statusCode == 201 || response.statusCode == 200) {
-          final resBody = await response.transform(utf8.decoder).join();
-          final json = jsonDecode(resBody) as Map<String, dynamic>;
-          final data = json['data'] as Map<String, dynamic>;
-
-          final receipt = RemoteSubmissionReceipt(
-            submissionId: data['submissionId'] as String,
-            confirmationCode: data['confirmationCode'] as String,
-            revision: data['revision'] as int? ?? 1,
-            serverTimestamp: data['serverTimestamp'] as String?,
-            delimitationCode: data['delimitationCode'] as String?,
-            totalVotesCast: data['totalVotesCast'] as int?,
-            totalValidVotes: data['totalValidVotes'] as int?,
+        final photoFile = File(resultPhoto.localPath);
+        if (await photoFile.exists()) {
+          final photoBytes = await photoFile.readAsBytes();
+          final uploadRes = await _apiClient.uploadEvidence(
+            bytes: photoBytes,
+            filename: 'ec8a_${DateTime.now().millisecondsSinceEpoch}.jpg',
+            mimeType: 'image/jpeg',
+            evidenceType: 'EC8A_PHOTO',
           );
-
-          _inMemorySubmissions.insert(0, {
-            'id': receipt.submissionId,
-            'confirmationCode': receipt.confirmationCode,
-            'revision': receipt.revision,
-            'status': 'submitted',
-            'submittedAt': DateTime.now().toIso8601String(),
-            'registeredVoters': figures.registeredVoters,
-            'accreditedVoters': figures.accreditedVoters,
-            'ballotsCast': figures.totalVotesCast,
-            'validVotes': figures.totalValidVotes,
-            'rejectedVotes': figures.rejectedVotes,
-            'partyVotes': figures.partyVotes,
-            'delimitationCode': 'FC-06-01-001',
-          });
-
-          return receipt;
+          final fileId = uploadRes['data']?['id'] as String?;
+          if (fileId != null) evidenceFileIds.add(fileId);
         }
-      } catch (_) {
-        // Fall back gracefully to offline receipt generation
+      } catch (e) {
+        debugPrint('[PollingUnitRemoteService] Photo R2 upload error: $e');
       }
     }
 
-    // Authoritative confirmation code generation
-    final randomSuffix = (1000 + (figures.totalVotesCast * 37) % 9000).toString();
-    final randomHex = DateTime.now().millisecondsSinceEpoch.toRadixString(16).padLeft(8, '0').toUpperCase().substring(0, 8);
-    final confirmationCode = 'INEC-EC8A-$randomHex-$randomSuffix';
-    final submissionId = 'sub-pu-001-${DateTime.now().millisecondsSinceEpoch}';
+    // 2. Progress: Step 2 - Declaration Video Ingestion to Cloudflare R2
+    onProgress?.call('Uploading official declaration video to R2...');
+    if (declarationVideo.localPath.isNotEmpty) {
+      try {
+        final videoFile = File(declarationVideo.localPath);
+        if (await videoFile.exists()) {
+          final videoBytes = await videoFile.readAsBytes();
+          final uploadRes = await _apiClient.uploadEvidence(
+            bytes: videoBytes,
+            filename: 'declaration_${DateTime.now().millisecondsSinceEpoch}.mp4',
+            mimeType: 'video/mp4',
+            evidenceType: 'EC8A_VIDEO',
+          );
+          final fileId = uploadRes['data']?['id'] as String?;
+          if (fileId != null) evidenceFileIds.add(fileId);
+        }
+      } catch (e) {
+        debugPrint('[PollingUnitRemoteService] Video R2 upload error: $e');
+      }
+    }
 
-    final receipt = RemoteSubmissionReceipt(
-      submissionId: submissionId,
-      confirmationCode: confirmationCode,
-      revision: 1,
-      serverTimestamp: DateTime.now().toIso8601String(),
-      delimitationCode: 'FC-06-01-001',
-      totalVotesCast: figures.totalVotesCast,
-      totalValidVotes: figures.totalValidVotes,
-    );
+    // 3. Progress: Step 3 - Transmitting Result to D1 & Triggering Collation
+    onProgress?.call('Verifying ballot arithmetic and transmitting result...');
 
-    _inMemorySubmissions.insert(0, {
-      'id': receipt.submissionId,
-      'confirmationCode': receipt.confirmationCode,
-      'revision': receipt.revision,
-      'status': 'submitted',
-      'submittedAt': DateTime.now().toIso8601String(),
+    final payload = {
+      'contestId': contestId,
+      'stateCode': stateCode,
+      'lgaCode': lgaCode,
+      'wardCode': wardCode,
+      'pollingUnitCode': pollingUnitCode,
       'registeredVoters': figures.registeredVoters,
       'accreditedVoters': figures.accreditedVoters,
-      'ballotsCast': figures.totalVotesCast,
-      'validVotes': figures.totalValidVotes,
-      'rejectedVotes': figures.rejectedVotes,
-      'partyVotes': figures.partyVotes,
-      'delimitationCode': 'FC-06-01-001',
-    });
+      'ballotsIssued': figures.ballotPapersIssued,
+      'ballotsUnused': figures.ballotPapersUnused,
+      'spoiledBallots': figures.spoiledBallots,
+      'rejectedBallots': figures.rejectedVotes,
+      'partyVotes': figures.partyVotes.entries
+          .map((e) => {
+                'partyId': e.key.toLowerCase().startsWith('party-')
+                    ? e.key.toLowerCase()
+                    : 'party-${e.key.toLowerCase()}',
+                'voteCount': e.value,
+              })
+          .toList(),
+      if (evidenceFileIds.isNotEmpty) 'evidenceFileIds': evidenceFileIds,
+    };
 
-    return receipt;
+    final headers = <String, String>{};
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+
+    final res = await _apiClient.post(
+      '/api/v2/results',
+      body: payload,
+      headers: headers,
+    );
+
+    final data = res['data'] as Map<String, dynamic>;
+    return RemoteSubmissionReceipt(
+      submissionId: (data['submissionId'] ?? data['id']) as String,
+      confirmationCode: (data['confirmationCode'] ?? data['id'] ?? data['submissionId'] ?? '') as String,
+      revision: (data['revision'] as num?)?.toInt() ?? 1,
+      serverTimestamp: data['serverTimestamp'] as String? ?? DateTime.now().toIso8601String(),
+      delimitationCode: data['delimitationCode'] as String? ?? '$stateCode-$lgaCode-$wardCode-$pollingUnitCode',
+      totalVotesCast: data['totalVotesCast'] as int? ?? figures.totalVotesCast,
+      totalValidVotes: data['totalValidVotes'] as int? ?? figures.totalValidVotes,
+    );
   }
 }

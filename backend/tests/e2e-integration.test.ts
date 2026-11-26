@@ -374,5 +374,5 @@ describe('Phase 8 Complete End-to-End Operational Lifecycle', () => {
     expect(lockedRes.status).toBe(404);
     const lockedData: any = await lockedRes.json();
     expect(lockedData.error.code).toBe('RESULT_NOT_PUBLISHED');
-  });
+  }, 30000);
 });

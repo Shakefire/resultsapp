@@ -1,0 +1,17 @@
+{
+  "name": "smart-electoral-results-e2e",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Google Chrome Playwright harness for the existing Flutter web app and Hono API.",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:smoke": "playwright test smoke",
+    "test:e2e:feature": "playwright test",
+    "test:e2e:report": "playwright show-report artifacts/playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

@@ -264,3 +264,217 @@ class PublicRevisionHistoryItem {
     );
   }
 }
+
+class PublicGeographyItem {
+  const PublicGeographyItem({
+    required this.code,
+    required this.name,
+    this.stateCode,
+    this.lgaCode,
+    this.totalPollingUnits = 0,
+    this.submittedPollingUnits = 0,
+    this.coveragePercentage = 0.0,
+  });
+
+  final String code;
+  final String name;
+  final String? stateCode;
+  final String? lgaCode;
+  final int totalPollingUnits;
+  final int submittedPollingUnits;
+  final double coveragePercentage;
+
+  factory PublicGeographyItem.fromJson(Map<String, dynamic> json) {
+    final code = json['code'] as String? ??
+        json['wardCode'] as String? ??
+        json['lgaCode'] as String? ??
+        json['stateCode'] as String? ??
+        '';
+    return PublicGeographyItem(
+      code: code,
+      name: json['name'] as String? ??
+          json['wardName'] as String? ??
+          json['lgaName'] as String? ??
+          json['stateName'] as String? ??
+          code,
+      stateCode: json['stateCode'] as String?,
+      lgaCode: json['lgaCode'] as String?,
+      totalPollingUnits: json['totalPollingUnits'] as int? ?? 0,
+      submittedPollingUnits: json['submittedPollingUnits'] as int? ?? 0,
+      coveragePercentage: (json['coveragePercentage'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+class PublicEvidenceItem {
+  const PublicEvidenceItem({
+    required this.id,
+    required this.evidenceType,
+    required this.mimeType,
+    required this.fileSizeBytes,
+    this.sha256,
+    this.createdAt,
+    required this.downloadUrl,
+  });
+
+  final String id;
+  final String evidenceType;
+  final String mimeType;
+  final int fileSizeBytes;
+  final String? sha256;
+  final String? createdAt;
+  final String downloadUrl;
+
+  factory PublicEvidenceItem.fromJson(Map<String, dynamic> json) {
+    return PublicEvidenceItem(
+      id: json['id'] as String? ?? '',
+      evidenceType: json['evidenceType'] as String? ?? 'result_photo',
+      mimeType: json['mimeType'] as String? ?? 'image/jpeg',
+      fileSizeBytes: json['fileSizeBytes'] as int? ?? 0,
+      sha256: json['sha256'] as String?,
+      createdAt: json['createdAt'] as String?,
+      downloadUrl: json['downloadUrl'] as String? ?? '',
+    );
+  }
+}
+
+class PublicPollingUnitItem {
+  const PublicPollingUnitItem({
+    required this.pollingUnitCode,
+    required this.pollingUnitName,
+    required this.delimitationCode,
+    required this.stateCode,
+    required this.lgaCode,
+    required this.wardCode,
+    this.status = 'pending',
+    this.isSubmitted = false,
+    this.revision = 1,
+    this.registeredVoters = 0,
+    this.accreditedVoters = 0,
+    this.ballotsIssued = 0,
+    this.ballotsUnused = 0,
+    this.spoiledBallots = 0,
+    this.rejectedBallots = 0,
+    this.totalValidVotes = 0,
+    this.totalVotesCast = 0,
+    this.confirmationCode,
+    this.serverTimestamp,
+    this.partyVotes = const [],
+    this.evidence = const [],
+  });
+
+  final String pollingUnitCode;
+  final String pollingUnitName;
+  final String delimitationCode;
+  final String stateCode;
+  final String lgaCode;
+  final String wardCode;
+  final String status;
+  final bool isSubmitted;
+  final int revision;
+  final int registeredVoters;
+  final int accreditedVoters;
+  final int ballotsIssued;
+  final int ballotsUnused;
+  final int spoiledBallots;
+  final int rejectedBallots;
+  final int totalValidVotes;
+  final int totalVotesCast;
+  final String? confirmationCode;
+  final String? serverTimestamp;
+  final List<PublicPartyVote> partyVotes;
+  final List<PublicEvidenceItem> evidence;
+
+  factory PublicPollingUnitItem.fromJson(Map<String, dynamic> json) {
+    final pvs = (json['partyVotes'] as List<dynamic>?)
+            ?.map((p) => PublicPartyVote.fromJson(p as Map<String, dynamic>))
+            .toList() ??
+        [];
+    final evs = (json['evidence'] as List<dynamic>?)
+            ?.map((e) => PublicEvidenceItem.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [];
+
+    final isSub = json['isSubmitted'] as bool? ??
+        (json['status'] == 'received' || json['status'] == 'submitted' || json['confirmationCode'] != null);
+
+    return PublicPollingUnitItem(
+      pollingUnitCode: json['pollingUnitCode'] as String? ?? json['code'] as String? ?? '',
+      pollingUnitName: json['pollingUnitName'] as String? ?? json['name'] as String? ?? '',
+      delimitationCode: json['delimitationCode'] as String? ?? '',
+      stateCode: json['stateCode'] as String? ?? '',
+      lgaCode: json['lgaCode'] as String? ?? '',
+      wardCode: json['wardCode'] as String? ?? '',
+      status: json['status'] as String? ?? (isSub ? 'received' : 'pending'),
+      isSubmitted: isSub,
+      revision: json['revision'] as int? ?? 1,
+      registeredVoters: json['registeredVoters'] as int? ?? 0,
+      accreditedVoters: json['accreditedVoters'] as int? ?? 0,
+      ballotsIssued: json['ballotsIssued'] as int? ?? 0,
+      ballotsUnused: json['ballotsUnused'] as int? ?? 0,
+      spoiledBallots: json['spoiledBallots'] as int? ?? 0,
+      rejectedBallots: json['rejectedBallots'] as int? ?? 0,
+      totalValidVotes: json['totalValidVotes'] as int? ?? 0,
+      totalVotesCast: json['totalVotesCast'] as int? ?? 0,
+      confirmationCode: json['confirmationCode'] as String?,
+      serverTimestamp: json['serverTimestamp'] as String?,
+      partyVotes: pvs,
+      evidence: evs,
+    );
+  }
+}
+
+class GeopoliticalZone {
+  const GeopoliticalZone({
+    required this.name,
+    required this.code,
+    required this.stateCodes,
+  });
+
+  final String name;
+  final String code;
+  final List<String> stateCodes;
+
+  static const List<GeopoliticalZone> zones = [
+    GeopoliticalZone(
+      name: 'North Central',
+      code: 'NC',
+      stateCodes: ['FC', 'BN', 'KO', 'KW', 'NA', 'NI', 'PL'],
+    ),
+    GeopoliticalZone(
+      name: 'North East',
+      code: 'NE',
+      stateCodes: ['AD', 'BA', 'BO', 'GO', 'TA', 'YO'],
+    ),
+    GeopoliticalZone(
+      name: 'North West',
+      code: 'NW',
+      stateCodes: ['JI', 'KD', 'KN', 'KT', 'KE', 'SO', 'ZA'],
+    ),
+    GeopoliticalZone(
+      name: 'South East',
+      code: 'SE',
+      stateCodes: ['AB', 'AN', 'EB', 'EN', 'IM'],
+    ),
+    GeopoliticalZone(
+      name: 'South South',
+      code: 'SS',
+      stateCodes: ['AK', 'BY', 'CR', 'DE', 'ED', 'RV'],
+    ),
+    GeopoliticalZone(
+      name: 'South West',
+      code: 'SW',
+      stateCodes: ['EK', 'LA', 'OG', 'ON', 'OS', 'OY'],
+    ),
+  ];
+
+  static GeopoliticalZone? findForState(String stateCode) {
+    final upper = stateCode.toUpperCase();
+    for (final zone in zones) {
+      if (zone.stateCodes.contains(upper)) {
+        return zone;
+      }
+    }
+    return null;
+  }
+}

@@ -10,7 +10,7 @@ import 'package:smart_electoral_results_app/features/result_submission/services/
 import 'package:smart_electoral_results_app/features/result_submission/controllers/result_submission_controller.dart';
 import 'package:smart_electoral_results_app/features/result_submission/services/ec8a_math_validation_engine.dart';
 import 'package:smart_electoral_results_app/features/result_submission/presentation/screens/result_figures_screen.dart';
-import 'package:smart_electoral_results_app/features/polling_unit/repositories/mock_polling_unit_repository.dart';
+import 'mocks/mock_polling_unit_repository.dart';
 
 LocalPartyCatalog demoCatalog() => LocalPartyCatalog([
   const PoliticalParty(

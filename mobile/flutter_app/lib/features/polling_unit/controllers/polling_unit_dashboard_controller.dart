@@ -119,12 +119,12 @@ class PollingUnitDashboardController extends ChangeNotifier {
         final cached = await _offlineDb.getCachedAssignment();
         if (cached != null) {
           _assignment = PollingUnitAssignment(
-            pollingUnitId: cached['polling_unit_code'] as String? ?? 'PU-AMAC-W01-U001',
-            pollingUnitName: cached['polling_unit_name'] as String? ?? 'City Centre Primary School',
-            ward: cached['ward_name'] as String? ?? 'City Centre',
-            lga: cached['lga_name'] as String? ?? 'AMAC',
-            state: cached['state_name'] as String? ?? 'FCT',
-            delimitationCode: cached['delimitation_code'] as String? ?? 'FC-06-01-001',
+            pollingUnitId: (cached['polling_unit_code'] ?? cached['id'] ?? '') as String,
+            pollingUnitName: (cached['polling_unit_name'] ?? 'Assigned Polling Unit') as String,
+            ward: (cached['ward_name'] ?? '') as String,
+            lga: (cached['lga_name'] ?? '') as String,
+            state: (cached['state_name'] ?? '') as String,
+            delimitationCode: (cached['delimitation_code'] ?? '') as String,
           );
           await _loadDrafts();
           _status = DashboardStateStatus.loaded;

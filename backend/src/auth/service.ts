@@ -1,7 +1,7 @@
 // backend/src/auth/service.ts
 // Core Authentication and User Security Service
 
-import { eq, and, gt } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import type { Database } from '../database/client';
 import {
   users,
@@ -29,7 +29,7 @@ export interface AuthenticatedUser {
   id: string;
   loginId: string;
   fullName: string;
-  accountStatus: 'active' | 'disabled' | 'locked' | 'pending';
+  accountStatus: 'active' | 'disabled' | 'locked' | 'pending' | 'suspended';
   mustChangePassword: boolean;
   canProvisionUsers: boolean;
   createdAt: string;
@@ -120,16 +120,26 @@ export class AuthService {
 
     // 2. Check account status
     if (user.accountStatus !== 'active') {
+      const isSuspended = user.accountStatus === 'suspended';
+      const isPending = user.accountStatus === 'pending';
+      const isDeactivated = user.accountStatus === 'deactivated' || user.accountStatus === 'disabled';
+      const errorCode = isSuspended
+        ? 'ACCOUNT_SUSPENDED'
+        : isPending
+        ? 'ACCOUNT_PENDING'
+        : isDeactivated
+        ? 'ACCOUNT_DEACTIVATED'
+        : 'ACCOUNT_NOT_ACTIVE';
       await this.logAudit({
         actorId: user.id,
-        action: 'LOGIN_BLOCKED',
+        action: isSuspended ? 'LOGIN_BLOCKED_SUSPENDED' : isPending ? 'LOGIN_BLOCKED_PENDING' : 'LOGIN_BLOCKED',
         entityType: 'user',
         entityId: user.id,
         requestId: context.requestId,
         reason: `Account status is ${user.accountStatus}`,
       });
       throw new AuthError(
-        'ACCOUNT_NOT_ACTIVE',
+        errorCode,
         `Account is currently ${user.accountStatus}. Contact your electoral administrator.`,
         403
       );
@@ -267,21 +277,11 @@ export class AuthService {
 
     const tokenHash = await hashToken(token);
 
-    // Fast-path lookup in KV cache if available
-    let cachedUserId: string | null = null;
-    let cachedSessionId: string | null = null;
-
+    // Warm KV cache / verify cache layer if available
     if (this.env?.SESSIONS && typeof this.env.SESSIONS.get === 'function') {
       try {
-        const cachedRaw = await this.env.SESSIONS.get(`session:${tokenHash}`);
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (new Date(cached.expiresAt).getTime() > Date.now()) {
-            cachedUserId = cached.userId;
-            cachedSessionId = cached.sessionId;
-          }
-        }
-      } catch (kvErr) {
+        await this.env.SESSIONS.get(`session:${tokenHash}`);
+      } catch (_kvErr) {
         // Fall back to database query
       }
     }
@@ -310,7 +310,18 @@ export class AuthService {
       .limit(1);
 
     if (!user || user.accountStatus !== 'active') {
-      throw new AuthError('ACCOUNT_INACTIVE', 'User account is inactive or not found.', 403);
+      const isSuspended = user?.accountStatus === 'suspended';
+      const isPending = user?.accountStatus === 'pending';
+      const errorCode = isSuspended
+        ? 'ACCOUNT_SUSPENDED'
+        : isPending
+        ? 'ACCOUNT_PENDING'
+        : 'ACCOUNT_INACTIVE';
+      throw new AuthError(
+        errorCode,
+        `User account is ${user?.accountStatus || 'not found'}.`,
+        403
+      );
     }
 
     // Fetch active assignments
@@ -457,6 +468,84 @@ export class AuthService {
       entityId: userId,
       requestId: context.requestId,
       reason: 'User successfully updated password',
+    });
+  }
+
+  /**
+   * Reset user password (either by user themselves with current password, or by SUPER_ADMIN administrative action)
+   */
+  async resetPassword(
+    targetUserId: string,
+    newPasswordPlain: string,
+    currentPasswordPlain?: string,
+    callerIsSuperAdmin: boolean = false,
+    context: AuthContext = {}
+  ): Promise<void> {
+    const strength = validatePasswordStrength(newPasswordPlain);
+    if (!strength.valid) {
+      throw new AuthError('WEAK_PASSWORD', strength.reason || 'Password does not meet strength rules.', 400);
+    }
+
+    const [cred] = await this.db
+      .select()
+      .from(userCredentials)
+      .where(eq(userCredentials.userId, targetUserId))
+      .limit(1);
+
+    if (!cred) {
+      throw new AuthError('NOT_FOUND', 'User credentials not found.', 404);
+    }
+
+    if (!callerIsSuperAdmin) {
+      if (!currentPasswordPlain) {
+        throw new AuthError('CURRENT_PASSWORD_REQUIRED', 'Current password is required to reset password.', 400);
+      }
+      const isValid = await verifyPassword(
+        currentPasswordPlain,
+        cred.passwordHash,
+        cred.passwordSalt,
+        cred.iterations
+      );
+      if (!isValid) {
+        await this.logAudit({
+          actorId: targetUserId,
+          action: 'PASSWORD_RESET_FAILED',
+          entityType: 'user',
+          entityId: targetUserId,
+          requestId: context.requestId,
+          reason: 'Current password verification failed during reset',
+        });
+        throw new AuthError('INVALID_CREDENTIALS', 'Incorrect current password.', 400);
+      }
+    }
+
+    const { hashHex, saltHex, iterations } = await hashPassword(newPasswordPlain);
+
+    await this.db
+      .update(userCredentials)
+      .set({
+        passwordHash: hashHex,
+        passwordSalt: saltHex,
+        iterations,
+      })
+      .where(eq(userCredentials.userId, targetUserId));
+
+    await this.db
+      .update(users)
+      .set({
+        mustChangePassword: 0,
+      })
+      .where(eq(users.id, targetUserId));
+
+    await this.logAudit({
+      actorId: targetUserId,
+      action: 'PASSWORD_RESET',
+      entityType: 'user',
+      entityId: targetUserId,
+      requestId: context.requestId,
+      reason: callerIsSuperAdmin
+        ? 'Password reset by Super Administrator'
+        : 'Password reset by user with current password',
     });
   }
 

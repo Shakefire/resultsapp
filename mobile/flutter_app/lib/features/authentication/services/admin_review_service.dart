@@ -1,5 +1,7 @@
 // lib/features/authentication/services/admin_review_service.dart
-// Local demonstration queue. A backend will replace this later.
+// Production Admin Review & Collation Dashboard Service connecting to Cloudflare Worker endpoints
+
+import '../../../core/services/api_client.dart';
 
 class ReviewEvidence {
   const ReviewEvidence({
@@ -16,9 +18,9 @@ class ReviewEvidence {
 
   factory ReviewEvidence.fromJson(Map<String, dynamic> json) => ReviewEvidence(
         id: (json['id'] ?? '') as String,
-        objectKey: (json['object_key'] ?? json['objectKey'] ?? '') as String,
-        type: (json['evidence_type'] ?? json['type'] ?? '') as String,
-        mimeType: (json['mime_type'] ?? json['mimeType'] ?? '') as String,
+        objectKey: (json['objectKey'] ?? json['object_key'] ?? '') as String,
+        type: (json['evidenceType'] ?? json['type'] ?? '') as String,
+        mimeType: (json['mimeType'] ?? json['mime_type'] ?? '') as String,
       );
 }
 
@@ -53,15 +55,15 @@ class ReviewSubmission {
 
   factory ReviewSubmission.fromJson(Map<String, dynamic> json) => ReviewSubmission(
         id: (json['id'] ?? '') as String,
-        electionId: (json['election_id'] ?? json['electionId'] ?? '') as String,
-        stateCode: (json['state_code'] ?? json['stateCode'] ?? '') as String,
-        lgaCode: (json['lga_code'] ?? json['lgaCode'] ?? '') as String,
-        wardCode: (json['ward_code'] ?? json['wardCode'] ?? '') as String,
-        pollingUnitCode: (json['polling_unit_code'] ?? json['pollingUnitCode'] ?? '') as String,
+        electionId: (json['electionId'] ?? json['election_id'] ?? '') as String,
+        stateCode: (json['stateCode'] ?? json['state_code'] ?? '') as String,
+        lgaCode: (json['lgaCode'] ?? json['lga_code'] ?? '') as String,
+        wardCode: (json['wardCode'] ?? json['ward_code'] ?? '') as String,
+        pollingUnitCode: (json['pollingUnitCode'] ?? json['polling_unit_code'] ?? '') as String,
         status: (json['status'] ?? 'submitted') as String,
         revision: (json['revision'] as num?)?.toInt() ?? 1,
         figures: Map<String, dynamic>.from(json['figures'] as Map? ?? const {}),
-        submittedAt: json['submitted_at'] as String? ?? json['submittedAt'] as String?,
+        submittedAt: json['submittedAt'] as String? ?? json['submitted_at'] as String?,
         decisions: (json['decisions'] as List<dynamic>? ?? const [])
             .whereType<Map>()
             .map((item) => Map<String, dynamic>.from(item))
@@ -91,19 +93,17 @@ class StateReport {
   final String? sourceIdsHash;
 }
 
-typedef StateReportExport = StateReport;
-
 class SummaryReadiness {
   const SummaryReadiness({
     required this.electionId,
     required this.electionCode,
     required this.electionName,
     required this.expected,
-    this.ready = true,
-    required this.missing,
+    required this.ready,
     this.verified = 0,
     this.returned = 0,
     this.approved = 0,
+    this.missing = 0,
     this.isApproved = false,
   });
 
@@ -134,22 +134,20 @@ class SummaryReadiness {
 
 class ReviewDashboardOverview {
   const ReviewDashboardOverview({
-    this.ongoingElectionCount = 1,
-    this.electionName = 'Presidential Election 2027',
-    this.electionCode = 'PRES-2027',
-    this.electionId = 'ELEC-PRES-2027',
-    this.activeElections = const [
-      {'id': 'ELEC-PRES-2027', 'name': 'Presidential Election 2027', 'election_code': 'PRES-2027'},
-    ],
-    this.expected = 120,
-    this.approved = 85,
-    this.awaiting = 25,
-    this.submittedUnits = 110,
+    this.ongoingElectionCount = 0,
+    this.electionName,
+    this.electionCode,
+    this.electionId,
+    this.activeElections = const [],
+    this.expected = 0,
+    this.approved = 0,
+    this.awaiting = 0,
+    this.submittedUnits = 0,
     this.returned = 0,
-    this.missing = 10,
+    this.missing = 0,
     this.approvalComplete = false,
-    this.partyVotes = const {'APC': 4500, 'PDP': 3800, 'LP': 2900, 'NNPP': 1200},
-    this.partySource = 'Collated from 85 Approved Polling Units',
+    this.partyVotes = const {},
+    this.partySource = 'Collated from real D1 Submissions',
     this.approvedAt,
   });
 
@@ -169,7 +167,29 @@ class ReviewDashboardOverview {
   final String partySource;
   final String? approvedAt;
 
-  factory ReviewDashboardOverview.fromJson(Map<String, dynamic> json) => const ReviewDashboardOverview();
+  factory ReviewDashboardOverview.fromJson(Map<String, dynamic> json) {
+    final active = (json['activeElections'] as List<dynamic>?)
+            ?.whereType<Map<String, dynamic>>()
+            .toList() ??
+        [];
+    return ReviewDashboardOverview(
+      ongoingElectionCount: json['ongoingElectionCount'] as int? ?? active.length,
+      electionName: json['electionName'] as String?,
+      electionCode: json['electionCode'] as String?,
+      electionId: json['electionId'] as String?,
+      activeElections: active,
+      expected: json['expected'] as int? ?? 0,
+      approved: json['approved'] as int? ?? 0,
+      awaiting: json['awaiting'] as int? ?? 0,
+      submittedUnits: json['submittedUnits'] as int? ?? 0,
+      returned: json['returned'] as int? ?? 0,
+      missing: json['missing'] as int? ?? 0,
+      approvalComplete: json['approvalComplete'] as bool? ?? false,
+      partyVotes: Map<String, dynamic>.from(json['partyVotes'] as Map? ?? const {}),
+      partySource: json['partySource'] as String? ?? 'Collated from D1 Submissions',
+      approvedAt: json['approvedAt'] as String?,
+    );
+  }
 }
 
 class ReportElection {
@@ -179,47 +199,24 @@ class ReportElection {
 }
 
 class AdminReviewService {
-  AdminReviewService();
+  AdminReviewService({ApiClient? apiClient})
+      : _apiClient = apiClient ?? ApiClient.instance();
 
-  static final List<ReviewSubmission> _queue = [
-    const ReviewSubmission(
-      id: 'sub-001',
-      electionId: 'ELEC-PRES-2027',
-      stateCode: 'LA',
-      lgaCode: 'AGE',
-      wardCode: 'W01',
-      pollingUnitCode: 'PU 001',
-      status: 'submitted',
-      revision: 1,
-      figures: {'APC': 150, 'PDP': 80, 'LP': 60, 'NNPP': 10},
-      submittedAt: '2027-02-20T16:40:00Z',
-    ),
-    const ReviewSubmission(
-      id: 'sub-002',
-      electionId: 'ELEC-PRES-2027',
-      stateCode: 'LA',
-      lgaCode: 'AGE',
-      wardCode: 'W03',
-      pollingUnitCode: 'PU 047',
-      status: 'submitted',
-      revision: 1,
-      figures: {'APC': 180, 'PDP': 120, 'LP': 110},
-      submittedAt: '2027-02-20T16:55:00Z',
-    ),
-  ];
+  final ApiClient _apiClient;
 
   Future<List<ReviewSubmission>> getQueue({String? electionId}) async {
-    if (electionId == null || electionId.isEmpty) {
-      return List<ReviewSubmission>.unmodifiable(_queue);
+    try {
+      final res = await _apiClient.get('/api/v2/results');
+      final list = (res['data'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map((item) => ReviewSubmission.fromJson(item))
+              .toList() ??
+          [];
+      return list;
+    } catch (_) {
+      return const [];
     }
-    return _queue.where((item) => item.electionId == electionId).toList();
   }
-
-  Future<void> decide({
-    required String submissionId,
-    required String action,
-    String? reason,
-  }) async {}
 
   Future<void> correctResult({
     required String submissionId,
@@ -228,59 +225,106 @@ class AdminReviewService {
     required Map<String, int> partyVotes,
     int? accreditedVoters,
   }) async {
-    final idx = _queue.indexWhere((item) => item.id == submissionId);
-    if (idx != -1) {
-      final existing = _queue[idx];
-      final updatedFigures = Map<String, dynamic>.from(existing.figures);
-      partyVotes.forEach((k, v) => updatedFigures[k] = v);
-      _queue[idx] = ReviewSubmission(
-        id: existing.id,
-        electionId: existing.electionId,
-        stateCode: existing.stateCode,
-        lgaCode: existing.lgaCode,
-        wardCode: existing.wardCode,
-        pollingUnitCode: existing.pollingUnitCode,
-        status: 'verified',
-        revision: existing.revision + 1,
-        figures: updatedFigures,
-        submittedAt: existing.submittedAt,
-        decisions: [
-          ...existing.decisions,
-          {'action': 'SUPER_ADMIN_CORRECTION', 'reason': reason, 'timestamp': DateTime.now().toIso8601String()},
-        ],
-        evidence: existing.evidence,
+    final payload = {
+      'expectedRevision': expectedRevision,
+      'reason': reason,
+      'partyVotes': partyVotes.entries
+          .map((e) => {'partyId': e.key, 'voteCount': e.value})
+          .toList(),
+      if (accreditedVoters != null) 'accreditedVoters': accreditedVoters,
+    };
+
+    try {
+      // Primary canonical route: PATCH /api/v2/admin/results/:id/edit
+      await _apiClient.patch(
+        '/api/v2/admin/results/$submissionId/edit',
+        body: payload,
+      );
+    } catch (_) {
+      // Backward-compatible fallback to route alias
+      await _apiClient.post(
+        '/api/v2/results/$submissionId/correct',
+        body: payload,
       );
     }
   }
 
-  Future<List<SummaryReadiness>> getSummaryReadiness({String? electionId}) async => const [
-        SummaryReadiness(
-          electionId: 'ELEC-PRES-2027',
-          electionCode: 'PRES-2027',
-          electionName: 'Presidential Election 2027',
-          expected: 120,
-          ready: true,
-          missing: 10,
-          approved: 85,
-          verified: 25,
-        ),
-      ];
+  Future<List<SummaryReadiness>> getSummaryReadiness({String? electionId}) async {
+    try {
+      final res = await _apiClient.get('/api/v2/collation/overview');
+      final data = res['data'] as Map<String, dynamic>? ?? {};
+      final contests = (data['contests'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .toList() ??
+          [];
+      if (contests.isNotEmpty) {
+        return contests.map((c) {
+          final total = (c['totalPollingUnits'] as num?)?.toInt() ?? 0;
+          final submitted = (c['submittedPollingUnits'] as num?)?.toInt() ?? 0;
+          final outstanding = (c['outstandingPollingUnits'] as num?)?.toInt() ?? (total - submitted);
+          return SummaryReadiness(
+            electionId: c['electionId'] as String? ?? electionId ?? '',
+            electionCode: c['contestId'] as String? ?? '',
+            electionName: c['contestName'] as String? ?? 'Election',
+            expected: total,
+            ready: total > 0 && submitted >= total,
+            missing: outstanding > 0 ? outstanding : 0,
+            approved: submitted,
+            verified: submitted,
+          );
+        }).toList();
+      }
+      return const [];
+    } catch (_) {
+      return const [];
+    }
+  }
 
-  Future<ReviewDashboardOverview> getDashboardOverview({String? electionId}) async =>
-      const ReviewDashboardOverview();
+  Future<ReviewDashboardOverview> getDashboardOverview({String? electionId}) async {
+    try {
+      final res = await _apiClient.get('/api/v2/collation/overview');
+      final data = res['data'] as Map<String, dynamic>? ?? {};
+      return ReviewDashboardOverview.fromJson(data);
+    } catch (_) {
+      return const ReviewDashboardOverview();
+    }
+  }
 
-  Future<Map<String, dynamic>> approveSummary(String electionId) async => {'approved': true};
+  Future<Map<String, dynamic>> approveSummary(String electionId, {String? contestId}) async {
+    final targetContestId = contestId ?? electionId;
+    final res = await _apiClient.post('/api/v2/admin/publications/$targetContestId/publish');
+    return res;
+  }
 
   Future<void> openEvidence(dynamic evidence) async {}
 
-  Future<StateReport> exportStateReport(String electionId) async => StateReport(
-        filename: 'State_Summary_Report_${electionId}.csv',
-        csv: 'State,LGA,Ward,PU,APC,PDP,LP,NNPP,TotalValid\nLagos,Agege,Ward 01,PU 001,150,80,60,10,300\n',
-        rowCount: 1,
-        generatedAt: DateTime.now().toIso8601String(),
-      );
+  Future<StateReport> exportStateReport(String electionId, {String? contestId}) async {
+    final targetContestId = contestId ?? electionId;
+    final res = await _apiClient.get('/api/v2/public/results/$targetContestId/export?format=csv');
+    final rawData = res['data'];
+    final String csvString = rawData is String ? rawData : 'State,LGA,Ward,PU,TotalValid\n';
+    return StateReport(
+      filename: 'State_Summary_Report_$electionId.csv',
+      csv: csvString,
+      rowCount: csvString.split('\n').where((line) => line.trim().isNotEmpty).length - 1,
+      generatedAt: DateTime.now().toIso8601String(),
+    );
+  }
 
-  Future<List<ReportElection>> getReportableElections() async => const [
-        ReportElection(id: 'ELEC-PRES-2027', label: 'PRES-2027 · Presidential Election 2027'),
-      ];
+  Future<List<ReportElection>> getReportableElections() async {
+    try {
+      final res = await _apiClient.get('/api/v2/elections');
+      final list = (res['data'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map((item) => ReportElection(
+                    id: (item['id'] ?? '') as String,
+                    label: '${item['code'] ?? item['election_code'] ?? ''} · ${item['name'] ?? ''}',
+                  ))
+              .toList() ??
+          [];
+      return list;
+    } catch (_) {
+      return const [];
+    }
+  }
 }

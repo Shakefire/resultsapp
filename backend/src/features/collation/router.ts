@@ -345,3 +345,234 @@ collationRouter.post('/anomalies/:id/resolve', async (c) => {
     },
   });
 });
+
+/**
+ * GET /api/v2/collation/elections/:electionId
+ * Aggregated figures across all contests in an election
+ */
+collationRouter.get('/elections/:electionId', async (c) => {
+  const electionId = c.req.param('electionId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getElectionAggregate(electionId, callerAssignments);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    return c.json(
+      { success: false, error: { code: 'ELECTION_COLLATION_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/elections/:electionId/contests/:contestId
+ * Aggregated figures for a specific contest in an election
+ */
+collationRouter.get('/elections/:electionId/contests/:contestId', async (c) => {
+  const contestId = c.req.param('contestId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const aggregate = await service.getContestAggregate(contestId, callerAssignments);
+    if (!aggregate) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: `No collation aggregate found for contest '${contestId}' within your assigned scope.`,
+          },
+        },
+        404
+      );
+    }
+    return c.json({ success: true, data: aggregate });
+  } catch (err: any) {
+    return c.json(
+      { success: false, error: { code: 'CONTEST_COLLATION_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/elections/:electionId/completeness
+ * Election-level reporting progress & completeness tracking
+ */
+collationRouter.get('/elections/:electionId/completeness', async (c) => {
+  const electionId = c.req.param('electionId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getElectionCompleteness(electionId, callerAssignments);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    return c.json(
+      { success: false, error: { code: 'COMPLETENESS_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/contests/:contestId/completeness
+ * Contest-level reporting progress & completeness tracking
+ */
+collationRouter.get('/contests/:contestId/completeness', async (c) => {
+  const contestId = c.req.param('contestId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getContestCompleteness(contestId, callerAssignments);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    return c.json(
+      { success: false, error: { code: 'COMPLETENESS_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/national
+ * National aggregate figures (SUPER_ADMIN only)
+ */
+collationRouter.get('/national', async (c) => {
+  const contestId = c.req.query('contestId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getNationalAggregate(callerAssignments, contestId);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    if (err.message === 'FORBIDDEN_SCOPE') {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_GEOGRAPHIC_SCOPE',
+            message: 'National collation aggregates are restricted to SUPER_ADMIN.',
+          },
+        },
+        403
+      );
+    }
+    return c.json(
+      { success: false, error: { code: 'NATIONAL_COLLATION_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/states/:stateId
+ * State aggregate figures
+ */
+collationRouter.get('/states/:stateId', async (c) => {
+  const stateId = c.req.param('stateId').toUpperCase();
+  const contestId = c.req.query('contestId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getLevelAggregate('state', stateId, callerAssignments, contestId);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    if (err.message === 'FORBIDDEN_SCOPE') {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_GEOGRAPHIC_SCOPE',
+            message: `You do not have administrative authority to access collation records for state '${stateId}'.`,
+          },
+        },
+        403
+      );
+    }
+    return c.json(
+      { success: false, error: { code: 'STATE_COLLATION_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/lgas/:lgaId
+ * LGA aggregate figures
+ */
+collationRouter.get('/lgas/:lgaId', async (c) => {
+  const lgaId = c.req.param('lgaId');
+  const contestId = c.req.query('contestId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getLevelAggregate('lga', lgaId, callerAssignments, contestId);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    if (err.message === 'FORBIDDEN_SCOPE') {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_GEOGRAPHIC_SCOPE',
+            message: `You do not have administrative authority to access collation records for LGA '${lgaId}'.`,
+          },
+        },
+        403
+      );
+    }
+    return c.json(
+      { success: false, error: { code: 'LGA_COLLATION_ERROR', message: err.message } },
+      500
+    );
+  }
+});
+
+/**
+ * GET /api/v2/collation/wards/:wardId
+ * Ward aggregate figures
+ */
+collationRouter.get('/wards/:wardId', async (c) => {
+  const wardId = c.req.param('wardId');
+  const contestId = c.req.query('contestId');
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  try {
+    const data = await service.getLevelAggregate('ward', wardId, callerAssignments, contestId);
+    return c.json({ success: true, data });
+  } catch (err: any) {
+    if (err.message === 'FORBIDDEN_SCOPE') {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_GEOGRAPHIC_SCOPE',
+            message: `You do not have administrative authority to access collation records for ward '${wardId}'.`,
+          },
+        },
+        403
+      );
+    }
+    return c.json(
+      { success: false, error: { code: 'WARD_COLLATION_ERROR', message: err.message } },
+      500
+    );
+  }
+});

@@ -1,20 +1,22 @@
 // lib/core/storage/session_storage_io.dart
-import 'dart:io';
+// Hardware-backed secure storage for Android Keystore and iOS Keychain
 
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-Future<File> _sessionFile() async {
-  final directory = await getApplicationSupportDirectory();
-  return File(
-    '${directory.path}${Platform.pathSeparator}auth-session-v1.json',
-  );
-}
+const _storage = FlutterSecureStorage(
+  aOptions: AndroidOptions(
+    encryptedSharedPreferences: true,
+  ),
+  iOptions: IOSOptions(
+    accessibility: KeychainAccessibility.first_unlock,
+  ),
+);
+
+const String _kSessionKey = 'ser_v2_auth_session';
 
 Future<String?> readSessionStorage() async {
   try {
-    final file = await _sessionFile();
-    if (!await file.exists()) return null;
-    return file.readAsString();
+    return await _storage.read(key: _kSessionKey);
   } catch (_) {
     return null;
   }
@@ -22,19 +24,15 @@ Future<String?> readSessionStorage() async {
 
 Future<void> writeSessionStorage(String value) async {
   try {
-    final file = await _sessionFile();
-    await file.writeAsString(value, flush: true);
+    await _storage.write(key: _kSessionKey, value: value);
   } catch (_) {
-    // Non-fatal if storage persistence fails
+    // Non-fatal if secure write fails in mock/headless test environments
   }
 }
 
 Future<void> deleteSessionStorage() async {
   try {
-    final file = await _sessionFile();
-    if (await file.exists()) {
-      await file.delete();
-    }
+    await _storage.delete(key: _kSessionKey);
   } catch (_) {
     // Non-fatal
   }

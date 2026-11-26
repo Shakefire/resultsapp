@@ -95,7 +95,7 @@ class ResultSubmissionDraft {
   factory ResultSubmissionDraft.fromJson(Map<String, dynamic> json) {
     return ResultSubmissionDraft(
       pollingUnitId: json['pollingUnitId'] as String,
-      electionId: json['electionId'] as String? ?? 'ELEC-2026-PRESIDENTIAL',
+      electionId: (json['electionId'] ?? '') as String,
       figures: json['figures'] != null
           ? ResultFigures.fromJson(json['figures'] as Map<String, dynamic>)
           : const ResultFigures(),

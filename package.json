@@ -1,0 +1,12 @@
+{
+  "name": "smart-electoral-results-v2",
+  "private": true,
+  "description": "Root scripts for the Chrome end-to-end harness. Application code stays in backend/ and mobile/flutter_app/.",
+  "scripts": {
+    "test:e2e": "npm --prefix tests/e2e run test:e2e",
+    "test:e2e:headed": "npm --prefix tests/e2e run test:e2e:headed",
+    "test:e2e:smoke": "npm --prefix tests/e2e run test:e2e:smoke",
+    "test:e2e:feature": "npm --prefix tests/e2e run test:e2e:feature --",
+    "test:e2e:report": "npm --prefix tests/e2e run test:e2e:report"
+  }
+}

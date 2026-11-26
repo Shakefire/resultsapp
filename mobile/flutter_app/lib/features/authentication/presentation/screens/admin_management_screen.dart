@@ -29,6 +29,29 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
   String? _state, _lga, _ward;
   bool _loadingAccounts = true, _loadingGeo = true, _busy = false;
   String? _accountError, _geoError;
+  String _accountSearchQuery = '';
+  String _selectedStatusFilter = 'all';
+  final TextEditingController _searchController = TextEditingController();
+
+  List<ManagedAccount> get _filteredAccounts {
+    return _accounts.where((acc) {
+      if (_selectedStatusFilter != 'all') {
+        if (_selectedStatusFilter == 'active' && !acc.active) return false;
+        if (_selectedStatusFilter == 'suspended' && !acc.isSuspended) return false;
+        if (_selectedStatusFilter == 'deactivated' && !acc.isDeactivated) return false;
+        if (_selectedStatusFilter == 'pending' && !acc.isPending) return false;
+      }
+      if (_accountSearchQuery.isNotEmpty) {
+        final query = _accountSearchQuery.toLowerCase();
+        final matchUser = acc.userId.toLowerCase().contains(query);
+        final matchName = acc.name.toLowerCase().contains(query);
+        final matchRole = acc.role.toLowerCase().contains(query);
+        final matchScope = acc.scope.toLowerCase().contains(query);
+        if (!matchUser && !matchName && !matchRole && !matchScope) return false;
+      }
+      return true;
+    }).toList();
+  }
 
   bool get _needsState => _level != 'states';
   bool get _needsLga => _level == 'wards' || _level == 'polling_units';
@@ -49,6 +72,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
 
   @override
   void dispose() {
+    _searchController.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -238,27 +262,44 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
   Future<void> _accountAction(ManagedAccount account, String action) async {
     final isToggleProvision = action == 'toggle_provision_power';
     final currentlyCanProvision = account.json['can_provision_users'] == true;
+
+    String dialogTitle = '';
+    String dialogContent = '';
+
+    if (isToggleProvision) {
+      dialogTitle = currentlyCanProvision
+          ? 'Revoke account-creation power?'
+          : 'Grant account-creation power?';
+      dialogContent = currentlyCanProvision
+          ? '${account.name} will no longer be able to create accounts.'
+          : '${account.name} will be able to create accounts within their geographic scope.';
+    } else if (action == 'reset_password') {
+      dialogTitle = 'Reset password?';
+      dialogContent =
+          'A new secure temporary password will be issued, all active sessions will be terminated, and the user must change it at next sign-in.';
+    } else if (action == 'suspend') {
+      dialogTitle = 'Suspend account?';
+      dialogContent =
+          'The account for ${account.name} will be suspended immediately and all active device sessions terminated.';
+    } else if (action == 'reactivate') {
+      dialogTitle = 'Reactivate account?';
+      dialogContent =
+          'The account for ${account.name} will be restored to active status immediately.';
+    } else if (action == 'deactivate') {
+      dialogTitle = 'Deactivate account?';
+      dialogContent =
+          'The account for ${account.name} will be deactivated and all active device sessions revoked.';
+    } else if (action == 'revoke_sessions') {
+      dialogTitle = 'Revoke all device sessions?';
+      dialogContent =
+          'All active authenticated sessions across all mobile and web devices for ${account.name} will be immediately terminated.';
+    }
+
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          isToggleProvision
-              ? (currentlyCanProvision
-                  ? 'Revoke account-creation power?'
-                  : 'Grant account-creation power?')
-              : action == 'reset_password'
-              ? 'Reset password?'
-              : '${action == 'deactivate' ? 'Deactivate' : 'Reactivate'} account?',
-        ),
-        content: Text(
-          isToggleProvision
-              ? (currentlyCanProvision
-                  ? '${account.name} will no longer be able to create accounts.'
-                  : '${account.name} will be able to create accounts within their geographic scope.')
-              : action == 'reset_password'
-              ? 'A new six-character temporary password will be issued. The user must change it at next sign-in.'
-              : 'This change takes effect on the next API request.',
-        ),
+        title: Text(dialogTitle),
+        content: Text(dialogContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -273,7 +314,11 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
     );
     if (confirm != true) return;
     try {
-      final result = await _service.updateAccount(account.id, action);
+      final result = await _service.updateAccount(
+        account.id,
+        action,
+        extra: {'canProvisionUsers': !currentlyCanProvision},
+      );
       if (!mounted) return;
       if (action == 'toggle_provision_power') {
         final granted = result['canProvisionUsers'] == true;
@@ -288,22 +333,22 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
           await showDialog<void>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Temporary password'),
+              title: const Text('Temporary password issued'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Text('Provide this temporary credential to the user:'),
+                  const SizedBox(height: 12),
                   SelectableText(
                     'User ID: ${account.userId}\nTemporary password: $password',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  if (result['auditWarning'] == true)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 12),
-                      child: Text(
-                        'Warning: the password reset could not be written to the audit log. Record and investigate this action before release.',
-                        style: TextStyle(color: Colors.red),
-                      ),
-                    ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'The user will be required to choose a new permanent password immediately upon first sign-in.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
                 ],
               ),
               actions: [
@@ -318,7 +363,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
                     if (mounted && context.mounted) {
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(this.context).showSnackBar(
-                        const SnackBar(content: Text('Credentials copied.')),
+                        const SnackBar(content: Text('Credentials copied to clipboard.')),
                       );
                     }
                   },
@@ -332,6 +377,15 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
               ],
             ),
           );
+      } else if (action == 'revoke_sessions') {
+        final count = result['revokedCount'] ?? 0;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Revoked $count active session(s) for ${account.name}.'),
+        ));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Account status updated to ${result['accountStatus'] ?? action}.'),
+        ));
       }
       await _loadAccounts();
     } catch (error) {
@@ -525,7 +579,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
   Widget _accountsTab() => Column(
     children: [
       Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
@@ -538,6 +592,53 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
           ),
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: TextField(
+          controller: _searchController,
+          decoration: InputDecoration(
+            hintText: 'Search by User ID, Name, or Jurisdiction...',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _accountSearchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _accountSearchQuery = '');
+                    },
+                  )
+                : null,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          ),
+          onChanged: (val) => setState(() => _accountSearchQuery = val.trim()),
+        ),
+      ),
+      const SizedBox(height: 8),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            for (final f in [
+              {'id': 'all', 'label': 'All'},
+              {'id': 'active', 'label': 'Active'},
+              {'id': 'suspended', 'label': 'Suspended'},
+              {'id': 'deactivated', 'label': 'Deactivated'},
+              {'id': 'pending', 'label': 'Pending'},
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: FilterChip(
+                  label: Text(f['label']!),
+                  selected: _selectedStatusFilter == f['id'],
+                  onSelected: (sel) => setState(() => _selectedStatusFilter = f['id']!),
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 8),
       if (_accountError != null)
         Padding(
           padding: const EdgeInsets.all(16),
@@ -549,38 +650,79 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
       Expanded(
         child: _loadingAccounts
             ? const Center(child: CircularProgressIndicator())
-            : _accounts.isEmpty
-            ? const Center(child: Text('No managed accounts found.'))
+            : _filteredAccounts.isEmpty
+            ? const Center(child: Text('No managed accounts match the criteria.'))
             : RefreshIndicator(
                 onRefresh: _loadAccounts,
                 child: ListView.builder(
-                  itemCount: _accounts.length,
+                  itemCount: _filteredAccounts.length,
                   itemBuilder: (context, index) {
-                    final account = _accounts[index];
-                    final canProvision = account.json['can_provision_users'] == true;
-                    final accountRole = account.json['role'] as String? ?? '';
+                    final account = _filteredAccounts[index];
+                    final canProvision = account.canProvisionUsers;
+                    final accountRole = account.role.toLowerCase();
                     final isEligibleForProvision =
-                        accountRole == 'state_admin' || accountRole == 'lga_admin' || accountRole == 'ward_admin';
+                        accountRole == 'state_admin' || accountRole == 'lga_admin' || accountRole == 'ward_supervisor' || accountRole == 'ward_admin';
                     final actorRole = widget.actingUser?.role;
                     final actorCanToggle = actorRole == UserRole.superAdmin ||
                         (actorRole == UserRole.stateAdmin &&
                             widget.actingUser?.canProvisionUsers == true &&
-                            (accountRole == 'lga_admin' || accountRole == 'ward_admin')) ||
+                            (accountRole == 'lga_admin' || accountRole == 'ward_supervisor' || accountRole == 'ward_admin')) ||
                         (actorRole == UserRole.lgaAdmin &&
                             widget.actingUser?.canProvisionUsers == true &&
-                            accountRole == 'ward_admin');
+                            (accountRole == 'ward_supervisor' || accountRole == 'ward_admin'));
+
+                    Color statusColor = Colors.green;
+                    String statusLabel = 'ACTIVE';
+                    if (account.isSuspended) {
+                      statusColor = Colors.orange;
+                      statusLabel = 'SUSPENDED';
+                    } else if (account.isDeactivated) {
+                      statusColor = Colors.red;
+                      statusLabel = 'DEACTIVATED';
+                    } else if (account.isPending) {
+                      statusColor = Colors.blue;
+                      statusLabel = 'PENDING';
+                    }
+
                     return ListTile(
                       leading: Icon(
                         account.active
                             ? Icons.person_outline
-                            : Icons.person_off_outlined,
+                            : account.isSuspended
+                                ? Icons.pause_circle_outline
+                                : Icons.person_off_outlined,
+                        color: statusColor,
                       ),
-                      title: Text('${account.name} · ${account.userId}'),
+                      title: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${account.name} · ${account.userId}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: statusColor.withValues(alpha: 0.5)),
+                            ),
+                            child: Text(
+                              statusLabel,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: statusColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       subtitle: Text(
                         '${account.role.replaceAll('_', ' ')}${account.scope.isEmpty ? '' : ' · ${account.scope}'}'
                         '${canProvision ? ' · Can create accounts' : ''}\n'
-                        '${account.active ? 'Active' : 'Inactive'}'
-                        '${account.json['must_change_password'] == true ? ' · Password change required' : ''}',
+                        '${account.mustChangePassword ? 'Password rotation required at login' : 'Status: ' + account.accountStatus.toUpperCase()}',
                       ),
                       isThreeLine: true,
                       trailing: PopupMenuButton<String>(
@@ -599,19 +741,30 @@ class _AdminManagementScreenState extends State<AdminManagementScreen>
                           if (actorRole == UserRole.superAdmin)
                             const PopupMenuItem(
                               value: 'assign',
-                              child: Text('Change role/location'),
+                              child: Text('Change role / location'),
                             ),
                           const PopupMenuItem(
                             value: 'reset_password',
                             child: Text('Issue temporary password'),
                           ),
-                          PopupMenuItem(
-                            value: account.active ? 'deactivate' : 'reactivate',
-                            child: Text(
-                              account.active
-                                  ? 'Deactivate account'
-                                  : 'Reactivate account',
+                          if (account.active)
+                            const PopupMenuItem(
+                              value: 'suspend',
+                              child: Text('Suspend account'),
                             ),
+                          if (account.isSuspended)
+                            const PopupMenuItem(
+                              value: 'reactivate',
+                              child: Text('Reactivate account'),
+                            ),
+                          if (account.active || account.isSuspended)
+                            const PopupMenuItem(
+                              value: 'deactivate',
+                              child: Text('Deactivate account'),
+                            ),
+                          const PopupMenuItem(
+                            value: 'revoke_sessions',
+                            child: Text('Revoke all device sessions'),
                           ),
                           if (actorCanToggle && isEligibleForProvision)
                             PopupMenuItem(

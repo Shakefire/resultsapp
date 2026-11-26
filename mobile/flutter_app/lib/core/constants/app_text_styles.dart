@@ -18,6 +18,13 @@ class AppTextStyles {
         height: 1.25,
       );
 
+  /// Hierarchical heading aliases
+  static TextStyle h1({Color color = AppColors.textPrimary}) => screenTitle(color: color);
+  static TextStyle h2({Color color = AppColors.textPrimary}) =>
+      screenTitle(color: color).copyWith(fontSize: 22);
+  static TextStyle h3({Color color = AppColors.textPrimary}) => sectionTitle(color: color);
+  static TextStyle bodyMedium({Color color = AppColors.textPrimary}) => body(color: color);
+
   /// Section title (18–20px, SemiBold)
   static TextStyle sectionTitle({Color color = AppColors.textPrimary}) =>
       GoogleFonts.inter(

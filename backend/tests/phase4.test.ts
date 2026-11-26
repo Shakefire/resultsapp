@@ -817,3 +817,298 @@ describe('Phase 4 Scoped Visibility & Officer History (/api/v2/results/my-submis
     expect(laBody.count).toBe(0);
   });
 });
+
+describe('Phase 4 Extended Result Capture, Receipts, Upload Sessions & Validation APIs', () => {
+  beforeEach(() => {
+    cleanTestRecords();
+  });
+
+  afterEach(() => {
+    cleanTestRecords();
+  });
+
+  it('validates result figures via POST /api/v2/results/validate without persisting to D1', async () => {
+    const { env } = createTestEnv();
+    const token = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+
+    // 1. Valid payload
+    const validReq = new Request('http://localhost/api/v2/results/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        registeredVoters: 500,
+        accreditedVoters: 300,
+        rejectedBallots: 5,
+        partyVotes: [
+          { partyId: 'party-apc', voteCount: 200 },
+          { partyId: 'party-pdp', voteCount: 95 },
+        ],
+      }),
+    });
+    const validRes = await app.fetch(validReq, env);
+    expect(validRes.status).toBe(200);
+    const validBody: any = await validRes.json();
+    expect(validBody.success).toBe(true);
+    expect(validBody.valid).toBe(true);
+    expect(validBody.summary.totalValidVotes).toBe(295);
+    expect(validBody.summary.totalVotesCast).toBe(300);
+
+    // 2. Duplicate party entries rejected
+    const dupReq = new Request('http://localhost/api/v2/results/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        registeredVoters: 500,
+        accreditedVoters: 300,
+        rejectedBallots: 5,
+        partyVotes: [
+          { partyId: 'party-apc', voteCount: 150 },
+          { partyId: 'party-apc', voteCount: 50 },
+        ],
+      }),
+    });
+    const dupRes = await app.fetch(dupReq, env);
+    expect(dupRes.status).toBe(400);
+    const dupBody: any = await dupRes.json();
+    expect(dupBody.error.code).toBe('DUPLICATE_PARTY_ENTRY');
+  });
+
+  it('submits via POST /api/v2/results/submit and retrieves official receipt via GET /api/v2/results/:id/receipt', async () => {
+    const { env } = createTestEnv();
+    const token = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+
+    // Submit via /submit route
+    const subReq = new Request('http://localhost/api/v2/results/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        registeredVoters: 600,
+        accreditedVoters: 400,
+        rejectedBallots: 10,
+        partyVotes: [
+          { partyId: 'party-apc', voteCount: 250 },
+          { partyId: 'party-lp', voteCount: 140 },
+        ],
+      }),
+    });
+    const subRes = await app.fetch(subReq, env);
+    expect(subRes.status).toBe(201);
+    const subBody: any = await subRes.json();
+    const submissionId = subBody.data.submissionId;
+    expect(submissionId).toBeDefined();
+
+    // Query official receipt
+    const rcptReq = new Request(`http://localhost/api/v2/results/${submissionId}/receipt`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const rcptRes = await app.fetch(rcptReq, env);
+    expect(rcptRes.status).toBe(200);
+    const rcptBody: any = await rcptRes.json();
+    expect(rcptBody.success).toBe(true);
+    expect(rcptBody.data.submissionId).toBe(submissionId);
+    expect(rcptBody.data.confirmationCode).toBe(subBody.data.confirmationCode);
+    expect(rcptBody.data.delimitationCode).toBe('FC-06-01-001');
+    expect(rcptBody.data.totalValidVotes).toBe(390);
+    expect(rcptBody.data.totalVotesCast).toBe(400);
+  });
+
+  it('rejects reuse of the same idempotency key with a conflicting payload (409)', async () => {
+    const { env } = createTestEnv();
+    const token = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+    const key = `idem-conflict-${Date.now()}`;
+
+    // First submission with initial figures
+    const req1 = new Request('http://localhost/api/v2/results', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        registeredVoters: 500,
+        accreditedVoters: 250,
+        rejectedBallots: 5,
+        partyVotes: [{ partyId: 'party-apc', voteCount: 245 }],
+      }),
+    });
+    const res1 = await app.fetch(req1, env);
+    expect(res1.status).toBe(201);
+
+    // Second submission with DIFFERENT figures using the SAME idempotency key -> 409
+    const req2 = new Request('http://localhost/api/v2/results', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        registeredVoters: 500,
+        accreditedVoters: 300, // Different accredited count
+        rejectedBallots: 10,
+        partyVotes: [{ partyId: 'party-apc', voteCount: 290 }],
+      }),
+    });
+    const res2 = await app.fetch(req2, env);
+    expect(res2.status).toBe(409);
+    const body2: any = await res2.json();
+    expect(body2.error.code).toBe('IDEMPOTENCY_KEY_PAYLOAD_MISMATCH');
+  });
+
+  it('creates evidence upload sessions and verifies uploaded evidence integrity', async () => {
+    const { env } = createTestEnv();
+    const token = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+
+    // 1. Create upload session
+    const sessReq = new Request('http://localhost/api/v2/evidence/upload-sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        purpose: 'result_photo',
+        contentType: 'image/jpeg',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        contestId: 'CONT-PRES-2027',
+      }),
+    });
+    const sessRes = await app.fetch(sessReq, env);
+    expect(sessRes.status).toBe(201);
+    const sessBody: any = await sessRes.json();
+    expect(sessBody.data.sessionId).toBeDefined();
+    expect(sessBody.data.objectKey).toContain('evidence/');
+
+    // 2. Upload file
+    const mockBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const uploadReq = new Request('http://localhost/api/v2/evidence/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        fileBase64: btoa(String.fromCharCode(...mockBytes)),
+        mimeType: 'image/png',
+        evidenceType: 'result_photo',
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+      }),
+    });
+    const uploadRes = await app.fetch(uploadReq, env);
+    expect(uploadRes.status).toBe(201);
+    const uploadBody: any = await uploadRes.json();
+    const evidenceId = uploadBody.data.id;
+
+    // 3. Verify evidence checksum against R2
+    const verifyReq = new Request(`http://localhost/api/v2/evidence/${evidenceId}/verify`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const verifyRes = await app.fetch(verifyReq, env);
+    expect(verifyRes.status).toBe(200);
+    const verifyBody: any = await verifyRes.json();
+    expect(verifyBody.success).toBe(true);
+    expect(verifyBody.data.verificationStatus).toBe('verified');
+  });
+
+  it('manages result drafts and applies Rule A corrections via PATCH /api/v2/admin/results/:id/edit', async () => {
+    const { env } = createTestEnv();
+    const eoToken = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+    const saToken = await getAuthToken(env, 'admin.super', 'SuperAdmin@2027!');
+
+    // 1. Save draft
+    const draftReq = new Request('http://localhost/api/v2/results/drafts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${eoToken}` },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        pollingUnitId: 'FC-06-01-001',
+        accreditedVoters: 250,
+      }),
+    });
+    const draftRes = await app.fetch(draftReq, env);
+    expect(draftRes.status).toBe(201);
+    const draftBody: any = await draftRes.json();
+    const draftId = draftBody.data.id;
+    expect(draftId).toBeDefined();
+
+    // 2. Submit initial result
+    const subReq = new Request('http://localhost/api/v2/results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${eoToken}` },
+      body: JSON.stringify({
+        contestId: 'CONT-PRES-2027',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        registeredVoters: 500,
+        accreditedVoters: 250,
+        rejectedBallots: 5,
+        partyVotes: [{ partyId: 'party-apc', voteCount: 245 }],
+      }),
+    });
+    const subRes = await app.fetch(subReq, env);
+    const subBody: any = await subRes.json();
+    const submissionId = subBody.data.submissionId;
+
+    // 3. Super Admin applies correction via PATCH /api/v2/admin/results/:id/edit
+    const editReq = new Request(`http://localhost/api/v2/admin/results/${submissionId}/edit`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${saToken}` },
+      body: JSON.stringify({
+        reason: 'Tribunal adjustment of arithmetic error in party APC tally',
+        figures: {
+          registeredVoters: 500,
+          accreditedVoters: 250,
+          rejectedBallots: 5,
+          partyVotes: [{ partyId: 'party-apc', voteCount: 240 }],
+        },
+      }),
+    });
+    const editRes = await app.fetch(editReq, env);
+    expect(editRes.status).toBe(200);
+    const editBody: any = await editRes.json();
+    expect(editBody.data.newRevision).toBe(2);
+
+    // 4. Query corrections history
+    const corrReq = new Request(`http://localhost/api/v2/results/${submissionId}/corrections`, {
+      headers: { Authorization: `Bearer ${saToken}` },
+    });
+    const corrRes = await app.fetch(corrReq, env);
+    expect(corrRes.status).toBe(200);
+    const corrBody: any = await corrRes.json();
+    expect(corrBody.count).toBe(1);
+    expect(corrBody.data[0].newRevision).toBe(2);
+  });
+});

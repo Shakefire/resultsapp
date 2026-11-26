@@ -30,8 +30,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     showDialog<void>(context: context, builder: (context) => AlertDialog(
-      title: const Text('Contact your Super Admin'),
-      content: const Text('Only a Super Admin can issue a temporary password. After receiving it, sign in and choose a new password.'),
+      title: const Text('Administrator-Controlled Password Recovery'),
+      content: const Text(
+        'In accordance with national electoral security policy, public password self-reset is disabled. '
+        'Please contact your designated electoral supervisor or administrator (Ward Supervisor, LGA Admin, State Admin, or Super Admin) '
+        'to receive an authorized temporary password. Upon first sign-in with your temporary credential, you will be prompted to establish your new permanent password.',
+      ),
       actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Understood'))],
     ));
   }

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_electoral_results_app/core/theme/app_theme.dart';
 import 'package:smart_electoral_results_app/features/authentication/controllers/auth_controller.dart';
-import 'package:smart_electoral_results_app/features/authentication/services/mock_auth_service.dart';
+import 'mocks/mock_auth_service.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/controllers/polling_unit_dashboard_controller.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/models/polling_unit_assignment.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/models/result_submission.dart';
-import 'package:smart_electoral_results_app/features/polling_unit/repositories/mock_polling_unit_repository.dart';
+import 'mocks/mock_polling_unit_repository.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/presentation/screens/polling_unit_dashboard_screen.dart';
 import 'package:smart_electoral_results_app/features/polling_unit/presentation/widgets/dashboard_header.dart';
 

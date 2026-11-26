@@ -24,7 +24,7 @@ export const users = sqliteTable(
     loginId: text("login_id").notNull().unique(), // e.g. "PU-LAG-AGE-W01-U001" or "admin.lagos"
     fullName: text("full_name").notNull(),
     accountStatus: text("account_status", {
-      enum: ["active", "disabled", "locked", "pending"],
+      enum: ["active", "disabled", "locked", "pending", "suspended"],
     })
       .notNull()
       .default("active"),

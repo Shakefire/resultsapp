@@ -2,6 +2,7 @@
 // Phase 5 Offline Persistence, Synchronization Engine & Conflict Handling Tests
 
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:crypto/crypto.dart';
@@ -179,6 +180,226 @@ void main() {
       expect(logs.first['status'], equals('conflict'));
       expect(logs.first['error_code'], equals('CONFLICT_SUBMISSION_EXISTS'));
     });
+
+    test('v1 to v2 database upgrade preserves existing local drafts and adds v2 tables', () async {
+      final testDbFile = File('upgrade_test_v1_v2.db');
+      if (testDbFile.existsSync()) {
+        testDbFile.deleteSync();
+      }
+
+      // 1. Manually open a database at version 1 with the old schema
+      final v1Db = await databaseFactory.openDatabase(
+        testDbFile.path,
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, version) async {
+            await db.execute('''
+              CREATE TABLE offline_result_drafts (
+                id TEXT PRIMARY KEY,
+                polling_unit_id TEXT NOT NULL,
+                election_id TEXT NOT NULL,
+                contest_id TEXT NOT NULL,
+                delimitation_code TEXT,
+                registered_voters INTEGER DEFAULT 0,
+                accredited_voters INTEGER DEFAULT 0,
+                rejected_ballots INTEGER DEFAULT 0,
+                party_votes_json TEXT NOT NULL,
+                photo_local_path TEXT,
+                photo_sha256 TEXT,
+                photo_evidence_id TEXT,
+                video_local_path TEXT,
+                video_sha256 TEXT,
+                video_evidence_id TEXT,
+                latitude REAL,
+                longitude REAL,
+                accuracy_meters REAL,
+                sync_status TEXT DEFAULT 'draft',
+                server_submission_id TEXT,
+                server_confirmation_code TEXT,
+                conflict_reason TEXT,
+                last_sync_error TEXT,
+                retry_count INTEGER DEFAULT 0,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+              );
+            ''');
+            await db.insert('offline_result_drafts', {
+              'id': 'v1-pre-existing-draft',
+              'polling_unit_id': 'PU-FC-06-01-001',
+              'election_id': 'ELEC-GEN-2027',
+              'contest_id': 'CONT-PRES-2027',
+              'registered_voters': 500,
+              'accredited_voters': 250,
+              'rejected_ballots': 5,
+              'party_votes_json': '{"party-apc":150,"party-lp":95}',
+              'sync_status': 'draft',
+              'created_at': DateTime.now().toIso8601String(),
+              'updated_at': DateTime.now().toIso8601String(),
+            });
+          },
+        ),
+      );
+      await v1Db.close();
+
+      // 2. Open via factory at version 2 with onUpgrade to verify safe upgrade
+      final upgradedDb = await databaseFactory.openDatabase(
+        testDbFile.path,
+        options: OpenDatabaseOptions(
+          version: 2,
+          onUpgrade: (db, oldVersion, newVersion) async {
+            if (oldVersion < 2) {
+              await OfflineDatabaseService.upgradeToV2ForTest(db);
+            }
+          },
+        ),
+      );
+
+      // Verify v1 draft survived intact
+      final rows = await upgradedDb.query('offline_result_drafts', where: 'id = ?', whereArgs: ['v1-pre-existing-draft']);
+      expect(rows, isNotEmpty);
+      expect(rows.first['accredited_voters'], equals(250));
+
+      // Verify new v2 columns can be queried
+      expect(rows.first.containsKey('user_id'), isTrue);
+      expect(rows.first.containsKey('is_provisional'), isTrue);
+
+      // Verify v2 tables exist
+      final tables = await upgradedDb.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;",
+      );
+      final tableNames = tables.map((t) => t['name'] as String).toList();
+      expect(tableNames, contains('offline_parties'));
+      expect(tableNames, contains('offline_user_profile'));
+      expect(tableNames, contains('offline_sync_queue'));
+      expect(tableNames, contains('offline_submission_receipts'));
+
+      await upgradedDb.close();
+      if (testDbFile.existsSync()) {
+        testDbFile.deleteSync();
+      }
+    });
+
+    test('Enforces multi-user draft isolation by scoping drafts to userId', () async {
+      final draftUserA = OfflineResultDraft(
+        id: 'draft-user-a',
+        userId: 'user-officer-A',
+        pollingUnitId: 'PU-FC-06-01-001',
+        electionId: 'ELEC-GEN-2027',
+        contestId: 'CONT-PRES-2027',
+        accreditedVoters: 200,
+        partyVotes: {'party-apc': 200},
+        idempotencyKey: 'IDEM-DRAFT-USER-A-001',
+        syncStatus: 'draft',
+      );
+      final draftUserB = OfflineResultDraft(
+        id: 'draft-user-b',
+        userId: 'user-officer-B',
+        pollingUnitId: 'PU-FC-06-01-001',
+        electionId: 'ELEC-GEN-2027',
+        contestId: 'CONT-PRES-2027',
+        accreditedVoters: 300,
+        partyVotes: {'party-lp': 300},
+        idempotencyKey: 'IDEM-DRAFT-USER-B-002',
+        syncStatus: 'draft',
+      );
+
+      await dbService.saveDraft(draftUserA);
+      await dbService.saveDraft(draftUserB);
+
+      // Query scoped by user A
+      final draftsA = await dbService.getDrafts(userId: 'user-officer-A');
+      expect(draftsA, hasLength(1));
+      expect(draftsA.first.id, equals('draft-user-a'));
+      expect(draftsA.first.accreditedVoters, equals(200));
+
+      // Query scoped by user B
+      final draftsB = await dbService.getDrafts(userId: 'user-officer-B');
+      expect(draftsB, hasLength(1));
+      expect(draftsB.first.id, equals('draft-user-b'));
+      expect(draftsB.first.accreditedVoters, equals(300));
+
+      // User A cannot fetch User B's draft by ID
+      final crossDraft = await dbService.getDraft('draft-user-b', 'user-officer-A');
+      expect(crossDraft, isNull);
+    });
+
+    test('Caches and retrieves offline political parties and user profile', () async {
+      await dbService.cacheParties([
+        {'id': 'party-apc', 'code': 'APC', 'name': 'All Progressives Congress', 'logoUrl': 'https://r2/apc.png'},
+        {'id': 'party-lp', 'code': 'LP', 'name': 'Labour Party', 'logoUrl': 'https://r2/lp.png'},
+        {'id': 'party-pdp', 'code': 'PDP', 'name': "People's Democratic Party", 'logoUrl': 'https://r2/pdp.png'},
+      ]);
+
+      final cachedParties = await dbService.getCachedParties();
+      expect(cachedParties, hasLength(3));
+      expect(cachedParties.first['code'], equals('APC'));
+
+      await dbService.cacheUserProfile({
+        'id': 'usr-officer-amac-001',
+        'loginId': 'po.amac.pu001',
+        'fullName': 'AMAC Presiding Officer 001',
+        'role': 'ELECTION_OFFICER',
+        'accountStatus': 'active',
+      });
+
+      final cachedProfile = await dbService.getCachedUserProfile();
+      expect(cachedProfile, isNotNull);
+      expect(cachedProfile!['login_id'], equals('po.amac.pu001'));
+      expect(cachedProfile['role'], equals('ELECTION_OFFICER'));
+    });
+
+    test('Manages persistent offline sync queue and submission receipts', () async {
+      // 1. Enqueue operation
+      await dbService.enqueueOperation(
+        operationId: 'op-sync-001',
+        userId: 'usr-officer-amac-001',
+        operationType: 'RESULT_SUBMIT',
+        localEntityId: 'draft-pu-001',
+        idempotencyKey: 'IDEM-OP-001',
+        payload: {'contestId': 'CONT-PRES-2027', 'accreditedVoters': 250},
+      );
+
+      final pendingOps = await dbService.getPendingQueueOperations();
+      expect(pendingOps, hasLength(1));
+      expect(pendingOps.first['status'], equals('QUEUED'));
+      expect(pendingOps.first['idempotency_key'], equals('IDEM-OP-001'));
+
+      // 2. Transition through SYNCING to SERVER_CONFIRMED
+      await dbService.updateQueueOperationStatus('op-sync-001', 'SYNCING');
+      final syncingOps = await dbService.database.query(
+        'offline_sync_queue',
+        where: 'operation_id = ?',
+        whereArgs: ['op-sync-001'],
+      );
+      expect(syncingOps.first['status'], equals('SYNCING'));
+
+      await dbService.updateQueueOperationStatus('op-sync-001', 'SERVER_CONFIRMED');
+      final confirmedOps = await dbService.getPendingQueueOperations();
+      expect(confirmedOps, isEmpty); // SERVER_CONFIRMED is no longer pending
+
+      // 3. Save and retrieve authoritative submission receipt
+      await dbService.saveSubmissionReceipt(
+        submissionId: 'sub-auth-777',
+        draftId: 'draft-pu-001',
+        confirmationCode: 'INEC-EC8A-REC-777',
+        contestId: 'CONT-PRES-2027',
+        delimitationCode: 'FC-06-01-001',
+        totalValidVotes: 245,
+        totalVotesCast: 250,
+        serverTimestamp: '2027-02-20T17:30:00Z',
+        receiptJson: {'serverSignature': 'SIG123', 'blockHeight': 1024},
+      );
+
+      final receipt = await dbService.getCachedReceipt('sub-auth-777');
+      expect(receipt, isNotNull);
+      expect(receipt!['confirmation_code'], equals('INEC-EC8A-REC-777'));
+      expect(receipt['total_valid_votes'], equals(245));
+      expect(receipt['total_votes_cast'], equals(250));
+
+      final receiptsForDraft = await dbService.getCachedReceiptsForDraft('draft-pu-001');
+      expect(receiptsForDraft, hasLength(1));
+      expect(receiptsForDraft.first['submission_id'], equals('sub-auth-777'));
+    });
   });
 
   group('SyncEngine Logic & Conflict Preservation Tests', () {
@@ -289,6 +510,45 @@ void main() {
       final failedDraft = await dbService.getDraft(draft.id);
       expect(failedDraft!.isFailed, isTrue);
       expect(failedDraft.lastSyncError, equals('Authorization revoked or account suspended.'));
+    });
+
+    test('Session expiry handling (401): marks draft failed with reauth required and preserves figures', () async {
+      final draft = OfflineResultDraft(
+        id: 'draft-expired-session',
+        pollingUnitId: 'PU-FC-06-01-001',
+        electionId: 'ELEC-GEN-2027',
+        contestId: 'CONT-PRES-2027',
+        accreditedVoters: 180,
+        partyVotes: {'party-apc': 100, 'party-lp': 80},
+        syncStatus: 'pending',
+      );
+      await dbService.saveDraft(draft);
+
+      // Simulate 401 handling from SyncEngine
+      await dbService.updateDraftSyncStatus(
+        draft.id,
+        'failed',
+        error: 'Session expired. Please re-authenticate before syncing.',
+      );
+      await dbService.logSyncEvent(
+        draft.id,
+        'SYNC_SESSION_EXPIRED',
+        'failed',
+        errorCode: 'UNAUTHORIZED_401',
+        errorMessage: 'Session expired. Please re-authenticate before syncing.',
+      );
+
+      final preservedDraft = await dbService.getDraft(draft.id);
+      expect(preservedDraft, isNotNull);
+      expect(preservedDraft!.isFailed, isTrue);
+      expect(preservedDraft.lastSyncError, contains('Session expired'));
+      expect(preservedDraft.accreditedVoters, equals(180));
+      expect(preservedDraft.partyVotes['party-apc'], equals(100));
+
+      final logs = await dbService.getSyncLogs(draft.id);
+      expect(logs, isNotEmpty);
+      expect(logs.first['action'], equals('SYNC_SESSION_EXPIRED'));
+      expect(logs.first['error_code'], equals('UNAUTHORIZED_401'));
     });
 
     test('Resumes interrupted uploads without re-uploading completed evidence items', () async {

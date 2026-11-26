@@ -346,7 +346,7 @@ class _CaptureResultFormScreenState extends State<CaptureResultFormScreen>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _cameraErrorMessage ?? 'Live viewfinder ready',
+                          _cameraErrorMessage ?? 'Camera hardware unavailable. Please verify device permissions.',
                           style: AppTextStyles.caption(color: AppColors.textDisabled),
                         ),
                       ],

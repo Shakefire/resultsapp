@@ -165,6 +165,17 @@ class SyncEngine extends ChangeNotifier {
           await _db.cacheAssignment(list.first);
         }
 
+        // Cache user profile
+        if (data['user'] is Map) {
+          await _db.cacheUserProfile(Map<String, dynamic>.from(data['user'] as Map));
+        }
+
+        // Cache political parties
+        if (data['parties'] is List) {
+          final list = List<Map<String, dynamic>>.from(data['parties'] as List);
+          await _db.cacheParties(list);
+        }
+
         return true;
       }
       return false;
@@ -318,6 +329,21 @@ class SyncEngine extends ChangeNotifier {
         );
         await _db.logSyncEvent(draft.id, 'RESULT_SYNCED', 'success');
 
+        // Persist authoritative server submission receipt locally
+        try {
+          await _db.saveSubmissionReceipt(
+            submissionId: submissionId,
+            draftId: draft.id,
+            confirmationCode: confirmationCode,
+            contestId: draft.contestId,
+            delimitationCode: draft.delimitationCode ?? '$stateCode-$lgaCode-$wardCode-$puCode',
+            totalValidVotes: draft.totalValidVotes,
+            totalVotesCast: draft.totalVotesCast,
+            serverTimestamp: serverTimestamp,
+            receiptJson: data,
+          );
+        } catch (_) {}
+
         _lastEvent = SyncEvent(
           status: SyncEventStatus.success,
           message: 'Official result confirmed by server: $confirmationCode',
@@ -366,6 +392,28 @@ class SyncEngine extends ChangeNotifier {
           'SYNC_FORBIDDEN',
           'failed',
           errorCode: err?['code'] as String? ?? 'FORBIDDEN',
+          errorMessage: errMsg,
+        );
+
+        _lastEvent = SyncEvent(
+          status: SyncEventStatus.error,
+          message: errMsg,
+          draftId: draft.id,
+        );
+        notifyListeners();
+      } else if (res.statusCode == 401) {
+        // Session expired while offline: preserve draft, require reauthentication
+        const errMsg = 'Session expired. Please re-authenticate before syncing.';
+        await _db.updateDraftSyncStatus(
+          draft.id,
+          'failed',
+          error: errMsg,
+        );
+        await _db.logSyncEvent(
+          draft.id,
+          'SYNC_SESSION_EXPIRED',
+          'failed',
+          errorCode: 'UNAUTHORIZED',
           errorMessage: errMsg,
         );
 
@@ -469,7 +517,20 @@ class SyncEngine extends ChangeNotifier {
         final resStr = await res.transform(utf8.decoder).join();
         final json = jsonDecode(resStr) as Map<String, dynamic>;
         final data = json['data'] as Map<String, dynamic>;
-        return data['evidenceId'] as String;
+        final evId = (data['id'] ?? data['evidenceId']) as String;
+
+        // Trigger server-side SHA-256 verification against Cloudflare R2
+        try {
+          final verifyUri = Uri.parse('$baseUrl/api/v2/evidence/$evId/verify');
+          final verifyReq = await client.postUrl(verifyUri);
+          if (token != null && token.isNotEmpty) {
+            verifyReq.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+          }
+          final verifyRes = await verifyReq.close();
+          await verifyRes.drain();
+        } catch (_) {}
+
+        return evId;
       }
       return null;
     } catch (_) {

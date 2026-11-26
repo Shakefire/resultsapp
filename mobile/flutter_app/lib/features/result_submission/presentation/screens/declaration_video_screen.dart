@@ -171,15 +171,16 @@ class _DeclarationVideoScreenState extends State<DeclarationVideoScreen> {
       final file = await _cameraController!.stopVideoRecording();
       videoPath = file.path;
     } else {
-      // Fallback for emulator / web simulation
-      if (kIsWeb) {
-        videoPath = 'web_declaration_video_${DateTime.now().millisecondsSinceEpoch}.mp4';
-      } else {
-        final tempDir = Directory.systemTemp;
-        final file = File('${tempDir.path}/declaration_video_${DateTime.now().millisecondsSinceEpoch}.mp4');
-        await file.writeAsBytes(List<int>.filled(2048, 0x00));
-        videoPath = file.path;
+      setState(() => _isRecording = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Video recording failed: No physical camera recording active.'),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
+      return;
     }
 
     setState(() {
@@ -367,9 +368,9 @@ class _DeclarationVideoScreenState extends State<DeclarationVideoScreen> {
                               Text(
                                 widget.controller.location != null
                                     ? '${widget.controller.location!.latitudeFormatted}, ${widget.controller.location!.longitudeFormatted}'
-                                    : 'GPS: 6.618° N, 3.328° E',
-                                style: const TextStyle(
-                                  color: AppColors.success,
+                                    : 'GPS: Not acquired',
+                                style: TextStyle(
+                                  color: widget.controller.location != null ? AppColors.success : AppColors.warning,
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w600,
                                 ),

@@ -92,6 +92,11 @@ export class CollationService {
 
     // 4. Fetch party votes for all eligible submissions
     const subIds = submissions.map((s) => s.id);
+    const allParties = await this.db.select().from(parties);
+    const allCandidates = await this.db.select().from(candidates).where(eq(candidates.contestId, contestId));
+    const partyMap = new Map(allParties.map((p) => [p.id, p]));
+    const candidateMap = new Map(allCandidates.map((c) => [c.id, c]));
+
     let partyVotesRows: Array<{
       submissionId: string;
       partyId: string;
@@ -102,12 +107,6 @@ export class CollationService {
     }> = [];
 
     if (subIds.length > 0) {
-      const allParties = await this.db.select().from(parties);
-      const allCandidates = await this.db.select().from(candidates).where(eq(candidates.contestId, contestId));
-
-      const partyMap = new Map(allParties.map((p) => [p.id, p]));
-      const candidateMap = new Map(allCandidates.map((c) => [c.id, c]));
-
       // Query raw party votes
       const votes = await this.db
         .select()
@@ -187,6 +186,19 @@ export class CollationService {
     const computePartyTallies = (pvList: typeof partyVotesRows, totalValid: number): PartyTally[] => {
       const tallyMap = new Map<string, PartyTally>();
 
+      // Pre-seed all registered political parties so zero-vote participants are included
+      for (const p of allParties) {
+        const c = allCandidates.find((cand) => cand.partyId === p.id);
+        tallyMap.set(p.id, {
+          partyId: p.id,
+          partyCode: p.code,
+          partyName: p.name,
+          candidateName: c?.name || null,
+          voteCount: 0,
+          percentage: 0,
+        });
+      }
+
       for (const pv of pvList) {
         if (!tallyMap.has(pv.partyId)) {
           tallyMap.set(pv.partyId, {
@@ -213,6 +225,7 @@ export class CollationService {
     };
 
     // --- 7.1 WARD LEVEL AGGREGATION ---
+    const collationBatch: any[] = [];
     const wardGroups = new Map<string, typeof submissions>();
     for (const sub of submissions) {
       const wardKey = `${sub.stateCode}-${sub.lgaCode}-${sub.wardCode}`;
@@ -242,9 +255,10 @@ export class CollationService {
       const partyTallies = computePartyTallies(wardPv, validVotes);
       const wardName = wardMap.get(wardKey) || `Ward ${wCode}`;
 
-      await this.db
-        .insert(aggregatedResults)
-        .values({
+      collationBatch.push(
+        this.db
+          .insert(aggregatedResults)
+          .values({
           id: crypto.randomUUID(),
           contestId,
           electionId,
@@ -291,7 +305,8 @@ export class CollationService {
             recalculatedAt: now,
             updatedAt: now,
           },
-        });
+        })
+      );
     }
 
     // --- 7.2 LGA LEVEL AGGREGATION ---
@@ -324,37 +339,18 @@ export class CollationService {
       const partyTallies = computePartyTallies(lgaPv, validVotes);
       const lgaName = lgaMap.get(lgaKey) || `LGA ${lCode}`;
 
-      await this.db
-        .insert(aggregatedResults)
-        .values({
-          id: crypto.randomUUID(),
-          contestId,
-          electionId,
-          level: 'lga',
-          entityCode: lgaKey,
-          entityName: lgaName,
-          stateCode: sCode,
-          lgaCode: lCode,
-          registeredVoters: registered,
-          accreditedVoters: accredited,
-          ballotsIssued,
-          ballotsUnused,
-          spoiledBallots: spoiled,
-          rejectedBallots: rejected,
-          totalValidVotes: validVotes,
-          totalVotesCast: votesCast,
-          totalPollingUnits: totalPUs,
-          submittedPollingUnits: submittedPUs,
-          outstandingPollingUnits: outstandingPUs,
-          coveragePercentage: coverage,
-          partyVotesJson: JSON.stringify(partyTallies),
-          status: outstandingPUs === 0 ? 'completed' : 'in_progress',
-          recalculatedAt: now,
-          updatedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: [aggregatedResults.contestId, aggregatedResults.level, aggregatedResults.entityCode],
-          set: {
+      collationBatch.push(
+        this.db
+          .insert(aggregatedResults)
+          .values({
+            id: crypto.randomUUID(),
+            contestId,
+            electionId,
+            level: 'lga',
+            entityCode: lgaKey,
+            entityName: lgaName,
+            stateCode: sCode,
+            lgaCode: lCode,
             registeredVoters: registered,
             accreditedVoters: accredited,
             ballotsIssued,
@@ -371,8 +367,29 @@ export class CollationService {
             status: outstandingPUs === 0 ? 'completed' : 'in_progress',
             recalculatedAt: now,
             updatedAt: now,
-          },
-        });
+          })
+          .onConflictDoUpdate({
+            target: [aggregatedResults.contestId, aggregatedResults.level, aggregatedResults.entityCode],
+            set: {
+              registeredVoters: registered,
+              accreditedVoters: accredited,
+              ballotsIssued,
+              ballotsUnused,
+              spoiledBallots: spoiled,
+              rejectedBallots: rejected,
+              totalValidVotes: validVotes,
+              totalVotesCast: votesCast,
+              totalPollingUnits: totalPUs,
+              submittedPollingUnits: submittedPUs,
+              outstandingPollingUnits: outstandingPUs,
+              coveragePercentage: coverage,
+              partyVotesJson: JSON.stringify(partyTallies),
+              status: outstandingPUs === 0 ? 'completed' : 'in_progress',
+              recalculatedAt: now,
+              updatedAt: now,
+            },
+          })
+      );
     }
 
     // --- 7.3 STATE LEVEL AGGREGATION ---
@@ -403,36 +420,17 @@ export class CollationService {
       const partyTallies = computePartyTallies(statePv, validVotes);
       const stateName = stateMap.get(sCode) || `State ${sCode}`;
 
-      await this.db
-        .insert(aggregatedResults)
-        .values({
-          id: crypto.randomUUID(),
-          contestId,
-          electionId,
-          level: 'state',
-          entityCode: sCode,
-          entityName: stateName,
-          stateCode: sCode,
-          registeredVoters: registered,
-          accreditedVoters: accredited,
-          ballotsIssued,
-          ballotsUnused,
-          spoiledBallots: spoiled,
-          rejectedBallots: rejected,
-          totalValidVotes: validVotes,
-          totalVotesCast: votesCast,
-          totalPollingUnits: totalPUs,
-          submittedPollingUnits: submittedPUs,
-          outstandingPollingUnits: outstandingPUs,
-          coveragePercentage: coverage,
-          partyVotesJson: JSON.stringify(partyTallies),
-          status: outstandingPUs === 0 ? 'completed' : 'in_progress',
-          recalculatedAt: now,
-          updatedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: [aggregatedResults.contestId, aggregatedResults.level, aggregatedResults.entityCode],
-          set: {
+      collationBatch.push(
+        this.db
+          .insert(aggregatedResults)
+          .values({
+            id: crypto.randomUUID(),
+            contestId,
+            electionId,
+            level: 'state',
+            entityCode: sCode,
+            entityName: stateName,
+            stateCode: sCode,
             registeredVoters: registered,
             accreditedVoters: accredited,
             ballotsIssued,
@@ -449,75 +447,106 @@ export class CollationService {
             status: outstandingPUs === 0 ? 'completed' : 'in_progress',
             recalculatedAt: now,
             updatedAt: now,
-          },
-        });
+          })
+          .onConflictDoUpdate({
+            target: [aggregatedResults.contestId, aggregatedResults.level, aggregatedResults.entityCode],
+            set: {
+              registeredVoters: registered,
+              accreditedVoters: accredited,
+              ballotsIssued,
+              ballotsUnused,
+              spoiledBallots: spoiled,
+              rejectedBallots: rejected,
+              totalValidVotes: validVotes,
+              totalVotesCast: votesCast,
+              totalPollingUnits: totalPUs,
+              submittedPollingUnits: submittedPUs,
+              outstandingPollingUnits: outstandingPUs,
+              coveragePercentage: coverage,
+              partyVotesJson: JSON.stringify(partyTallies),
+              status: outstandingPUs === 0 ? 'completed' : 'in_progress',
+              recalculatedAt: now,
+              updatedAt: now,
+            },
+          })
+      );
     }
 
     // --- 7.4 NATIONAL LEVEL AGGREGATION ---
-    const totalNationalPUs = nationalTotalPus || 1;
-    const submittedNationalPUs = submissions.length;
-    const outstandingNationalPUs = Math.max(0, totalNationalPUs - submittedNationalPUs);
-    const nationalCoverage = totalNationalPUs > 0 ? Number(((submittedNationalPUs / totalNationalPUs) * 100).toFixed(2)) : 0;
+    // National level aggregation is strictly computed only for contests with national scope
+    if (contest.geographicScope === 'national') {
+      const totalNationalPUs = nationalTotalPus || 1;
+      const submittedNationalPUs = submissions.length;
+      const outstandingNationalPUs = Math.max(0, totalNationalPUs - submittedNationalPUs);
+      const nationalCoverage = totalNationalPUs > 0 ? Number(((submittedNationalPUs / totalNationalPUs) * 100).toFixed(2)) : 0;
 
-    const natRegistered = submissions.reduce((acc, s) => acc + s.registeredVoters, 0);
-    const natAccredited = submissions.reduce((acc, s) => acc + s.accreditedVoters, 0);
-    const natBallotsIssued = submissions.reduce((acc, s) => acc + (s.ballotsIssued || 0), 0);
-    const natBallotsUnused = submissions.reduce((acc, s) => acc + (s.ballotsUnused || 0), 0);
-    const natSpoiled = submissions.reduce((acc, s) => acc + (s.spoiledBallots || 0), 0);
-    const natRejected = submissions.reduce((acc, s) => acc + s.rejectedBallots, 0);
-    const natValidVotes = submissions.reduce((acc, s) => acc + s.totalValidVotes, 0);
-    const natVotesCast = submissions.reduce((acc, s) => acc + s.totalVotesCast, 0);
+      const natRegistered = submissions.reduce((acc, s) => acc + s.registeredVoters, 0);
+      const natAccredited = submissions.reduce((acc, s) => acc + s.accreditedVoters, 0);
+      const natBallotsIssued = submissions.reduce((acc, s) => acc + (s.ballotsIssued || 0), 0);
+      const natBallotsUnused = submissions.reduce((acc, s) => acc + (s.ballotsUnused || 0), 0);
+      const natSpoiled = submissions.reduce((acc, s) => acc + (s.spoiledBallots || 0), 0);
+      const natRejected = submissions.reduce((acc, s) => acc + s.rejectedBallots, 0);
+      const natValidVotes = submissions.reduce((acc, s) => acc + s.totalValidVotes, 0);
+      const natVotesCast = submissions.reduce((acc, s) => acc + s.totalVotesCast, 0);
 
-    const natPv = submissions.flatMap((s) => subPartyVotesMap.get(s.id) || []);
-    const natPartyTallies = computePartyTallies(natPv, natValidVotes);
+      const natPv = submissions.flatMap((s) => subPartyVotesMap.get(s.id) || []);
+      const natPartyTallies = computePartyTallies(natPv, natValidVotes);
 
-    await this.db
-      .insert(aggregatedResults)
-      .values({
-        id: crypto.randomUUID(),
-        contestId,
-        electionId,
-        level: 'national',
-        entityCode: 'NATIONAL',
-        entityName: 'Federation of Nigeria',
-        registeredVoters: natRegistered,
-        accreditedVoters: natAccredited,
-        ballotsIssued: natBallotsIssued,
-        ballotsUnused: natBallotsUnused,
-        spoiledBallots: natSpoiled,
-        rejectedBallots: natRejected,
-        totalValidVotes: natValidVotes,
-        totalVotesCast: natVotesCast,
-        totalPollingUnits: totalNationalPUs,
-        submittedPollingUnits: submittedNationalPUs,
-        outstandingPollingUnits: outstandingNationalPUs,
-        coveragePercentage: nationalCoverage,
-        partyVotesJson: JSON.stringify(natPartyTallies),
-        status: outstandingNationalPUs === 0 ? 'completed' : 'in_progress',
-        recalculatedAt: now,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [aggregatedResults.contestId, aggregatedResults.level, aggregatedResults.entityCode],
-        set: {
-          registeredVoters: natRegistered,
-          accreditedVoters: natAccredited,
-          ballotsIssued: natBallotsIssued,
-          ballotsUnused: natBallotsUnused,
-          spoiledBallots: natSpoiled,
-          rejectedBallots: natRejected,
-          totalValidVotes: natValidVotes,
-          totalVotesCast: natVotesCast,
-          totalPollingUnits: totalNationalPUs,
-          submittedPollingUnits: submittedNationalPUs,
-          outstandingPollingUnits: outstandingNationalPUs,
-          coveragePercentage: nationalCoverage,
-          partyVotesJson: JSON.stringify(natPartyTallies),
-          status: outstandingNationalPUs === 0 ? 'completed' : 'in_progress',
-          recalculatedAt: now,
-          updatedAt: now,
-        },
-      });
+      collationBatch.push(
+        this.db
+          .insert(aggregatedResults)
+          .values({
+            id: crypto.randomUUID(),
+            contestId,
+            electionId,
+            level: 'national',
+            entityCode: 'NATIONAL',
+            entityName: 'Federation of Nigeria',
+            registeredVoters: natRegistered,
+            accreditedVoters: natAccredited,
+            ballotsIssued: natBallotsIssued,
+            ballotsUnused: natBallotsUnused,
+            spoiledBallots: natSpoiled,
+            rejectedBallots: natRejected,
+            totalValidVotes: natValidVotes,
+            totalVotesCast: natVotesCast,
+            totalPollingUnits: totalNationalPUs,
+            submittedPollingUnits: submittedNationalPUs,
+            outstandingPollingUnits: outstandingNationalPUs,
+            coveragePercentage: nationalCoverage,
+            partyVotesJson: JSON.stringify(natPartyTallies),
+            status: outstandingNationalPUs === 0 ? 'completed' : 'in_progress',
+            recalculatedAt: now,
+            updatedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: [aggregatedResults.contestId, aggregatedResults.level, aggregatedResults.entityCode],
+            set: {
+              registeredVoters: natRegistered,
+              accreditedVoters: natAccredited,
+              ballotsIssued: natBallotsIssued,
+              ballotsUnused: natBallotsUnused,
+              spoiledBallots: natSpoiled,
+              rejectedBallots: natRejected,
+              totalValidVotes: natValidVotes,
+              totalVotesCast: natVotesCast,
+              totalPollingUnits: totalNationalPUs,
+              submittedPollingUnits: submittedNationalPUs,
+              outstandingPollingUnits: outstandingNationalPUs,
+              coveragePercentage: nationalCoverage,
+              partyVotesJson: JSON.stringify(natPartyTallies),
+              status: outstandingNationalPUs === 0 ? 'completed' : 'in_progress',
+              recalculatedAt: now,
+              updatedAt: now,
+            },
+          })
+      );
+    }
+
+    // Commit all collation level updates atomically in D1
+    if (collationBatch.length > 0) {
+      await this.db.batch(collationBatch as any);
+    }
 
     // 8. Update job record
     try {
@@ -1226,5 +1255,272 @@ export class CollationService {
         details,
       };
     });
+  }
+
+  /**
+   * Retrieves aggregated results for all contests in an election scoped to caller
+   */
+  async getElectionAggregate(electionId: string, assignments: UserDutyAssignment[]) {
+    const contestList = await this.db
+      .select()
+      .from(contests)
+      .where(eq(contests.electionId, electionId));
+
+    const contestAggregates = [];
+    for (const c of contestList) {
+      const agg = await this.getContestAggregate(c.id, assignments);
+      if (agg) {
+        contestAggregates.push({
+          contestId: c.id,
+          contestName: c.name,
+          contestType: c.contestType,
+          geographicScope: c.geographicScope,
+          aggregate: agg,
+        });
+      }
+    }
+
+    return {
+      electionId,
+      totalContests: contestList.length,
+      contests: contestAggregates,
+    };
+  }
+
+  /**
+   * Retrieves specific level aggregate (ward, lga, state, national) by entityCode
+   */
+  async getLevelAggregate(
+    level: 'ward' | 'lga' | 'state' | 'national',
+    entityCode: string,
+    assignments: UserDutyAssignment[],
+    contestId?: string
+  ) {
+    const isSuper = isSuperAdmin(assignments);
+
+    // Authority checks
+    if (!isSuper) {
+      if (level === 'national') {
+        throw new Error('FORBIDDEN_SCOPE');
+      } else if (level === 'state') {
+        if (!hasGeographicAuthority(assignments, { stateCode: entityCode })) {
+          throw new Error('FORBIDDEN_SCOPE');
+        }
+      } else if (level === 'lga') {
+        const parts = entityCode.split('-');
+        const sCode = parts.length > 1 ? parts[0] : undefined;
+        const lCode = parts.length > 1 ? parts[1] : entityCode;
+        if (!hasGeographicAuthority(assignments, { stateCode: sCode, lgaCode: lCode })) {
+          throw new Error('FORBIDDEN_SCOPE');
+        }
+      } else if (level === 'ward') {
+        const parts = entityCode.split('-');
+        const sCode = parts.length > 2 ? parts[0] : undefined;
+        const lCode = parts.length > 2 ? parts[1] : undefined;
+        const wCode = parts.length > 2 ? parts[2] : entityCode;
+        if (!hasGeographicAuthority(assignments, { stateCode: sCode, lgaCode: lCode, wardCode: wCode })) {
+          throw new Error('FORBIDDEN_SCOPE');
+        }
+      }
+    }
+
+    const conditions = [
+      eq(aggregatedResults.level, level),
+      eq(aggregatedResults.entityCode, entityCode),
+    ];
+    if (contestId) {
+      conditions.push(eq(aggregatedResults.contestId, contestId));
+    }
+
+    const rows = await this.db
+      .select()
+      .from(aggregatedResults)
+      .where(and(...conditions));
+
+    return rows.map((r) => {
+      let partyVotes = [];
+      try {
+        partyVotes = JSON.parse(r.partyVotesJson);
+      } catch {
+        partyVotes = [];
+      }
+      return {
+        ...r,
+        partyVotes,
+        leader: partyVotes.length > 0 ? partyVotes[0] : null,
+      };
+    });
+  }
+
+  /**
+   * Retrieves national level aggregate
+   */
+  async getNationalAggregate(assignments: UserDutyAssignment[], contestId?: string) {
+    return this.getLevelAggregate('national', 'NATIONAL', assignments, contestId);
+  }
+
+  /**
+   * Retrieves completeness metrics for a contest
+   */
+  async getContestCompleteness(contestId: string, assignments: UserDutyAssignment[]) {
+    const [contest] = await this.db.select().from(contests).where(eq(contests.id, contestId)).limit(1);
+    if (!contest) {
+      return {
+        contestId,
+        contestName: 'Unknown Contest',
+        level: 'unknown',
+        entityCode: 'unknown',
+        totalPollingUnits: 0,
+        submittedPollingUnits: 0,
+        outstandingPollingUnits: 0,
+        coveragePercentage: 0,
+        status: 'awaiting_submissions',
+      };
+    }
+
+    let totalPUs = 0;
+    if (contest.geographicScope === 'national') {
+      const [puCount] = await this.db.select({ count: sql<number>`count(*)` }).from(pollingUnits);
+      totalPUs = Number(puCount?.count) || 0;
+    } else if (contest.stateCode) {
+      const [puCount] = await this.db
+        .select({ count: sql<number>`count(*)` })
+        .from(pollingUnits)
+        .where(eq(pollingUnits.stateCode, contest.stateCode));
+      totalPUs = Number(puCount?.count) || 0;
+    } else {
+      const [puCount] = await this.db.select({ count: sql<number>`count(*)` }).from(pollingUnits);
+      totalPUs = Number(puCount?.count) || 0;
+    }
+
+    const agg = await this.getContestAggregate(contestId, assignments);
+    if (!agg) {
+      return {
+        contestId,
+        contestName: contest.name,
+        level: contest.geographicScope,
+        entityCode: contest.stateCode || 'NATIONAL',
+        entityName: contest.stateCode || 'Federation of Nigeria',
+        totalPollingUnits: totalPUs,
+        submittedPollingUnits: 0,
+        outstandingPollingUnits: totalPUs,
+        coveragePercentage: 0,
+        status: 'awaiting_submissions',
+      };
+    }
+
+    return {
+      contestId,
+      contestName: contest.name,
+      level: agg.level,
+      entityCode: agg.entityCode,
+      entityName: agg.entityName,
+      totalPollingUnits: agg.totalPollingUnits || totalPUs,
+      submittedPollingUnits: agg.submittedPollingUnits,
+      outstandingPollingUnits: agg.outstandingPollingUnits,
+      coveragePercentage: agg.coveragePercentage,
+      status: agg.status,
+    };
+  }
+
+  /**
+   * Retrieves completeness metrics across all contests in an election
+   */
+  async getElectionCompleteness(electionId: string, assignments: UserDutyAssignment[]) {
+    const contestList = await this.db
+      .select()
+      .from(contests)
+      .where(eq(contests.electionId, electionId));
+
+    const contestCompleteness = [];
+    let sumTotalPUs = 0;
+    let sumSubmittedPUs = 0;
+    let sumOutstandingPUs = 0;
+
+    for (const c of contestList) {
+      const comp = await this.getContestCompleteness(c.id, assignments);
+      contestCompleteness.push(comp);
+      sumTotalPUs += comp.totalPollingUnits;
+      sumSubmittedPUs += comp.submittedPollingUnits;
+      sumOutstandingPUs += comp.outstandingPollingUnits;
+    }
+
+    const overallCoverage = sumTotalPUs > 0 ? Number(((sumSubmittedPUs / sumTotalPUs) * 100).toFixed(2)) : 0;
+
+    return {
+      electionId,
+      totalContests: contestList.length,
+      totalPollingUnits: sumTotalPUs,
+      submittedPollingUnits: sumSubmittedPUs,
+      outstandingPollingUnits: sumOutstandingPUs,
+      coveragePercentage: overallCoverage,
+      contests: contestCompleteness,
+    };
+  }
+
+  /**
+   * Retrieves background collation jobs (for monitoring / audits)
+   */
+  async getCollationJobs(limit = 50, offset = 0, status?: string) {
+    const conditions = [];
+    if (status) {
+      conditions.push(eq(collationJobs.status, status as any));
+    }
+
+    return this.db
+      .select()
+      .from(collationJobs)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(collationJobs.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  /**
+   * Retrieves specific collation job by id
+   */
+  async getCollationJobById(jobId: string) {
+    const [job] = await this.db
+      .select()
+      .from(collationJobs)
+      .where(eq(collationJobs.id, jobId))
+      .limit(1);
+    return job || null;
+  }
+
+  /**
+   * Retrieves single anomaly by ID with geographic permission check
+   */
+  async getAnomalyById(anomalyId: string, assignments: UserDutyAssignment[]) {
+    const [anomaly] = await this.db
+      .select()
+      .from(collationAnomalies)
+      .where(eq(collationAnomalies.id, anomalyId))
+      .limit(1);
+
+    if (!anomaly) return null;
+
+    if (!isSuperAdmin(assignments)) {
+      const target = {
+        stateCode: anomaly.stateCode,
+        lgaCode: anomaly.lgaCode,
+        wardCode: anomaly.wardCode,
+      };
+      if (!hasGeographicAuthority(assignments, target)) {
+        throw new Error('FORBIDDEN_SCOPE');
+      }
+    }
+
+    let details = null;
+    try {
+      details = anomaly.detailsJson ? JSON.parse(anomaly.detailsJson) : null;
+    } catch {
+      details = anomaly.detailsJson;
+    }
+
+    return {
+      ...anomaly,
+      details,
+    };
   }
 }

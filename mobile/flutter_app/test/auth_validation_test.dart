@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_electoral_results_app/features/authentication/models/user_role.dart';
 import 'package:smart_electoral_results_app/features/authentication/models/user_model.dart';
-import 'package:smart_electoral_results_app/features/authentication/services/mock_auth_service.dart';
+import 'mocks/mock_auth_service.dart';
 import 'package:smart_electoral_results_app/features/authentication/services/auth_service.dart';
 import 'package:smart_electoral_results_app/features/authentication/presentation/widgets/password_strength_indicator.dart';
 

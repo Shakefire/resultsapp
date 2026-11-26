@@ -154,10 +154,23 @@ export function createMemoryR2(): R2Bucket {
 export function createTestEnv(dbPath = LOCAL_D1_PATH): { env: Env; sqlite: DatabaseSync; kvMap: Map<string, string> } {
   const sqlite = new DatabaseSync(dbPath);
   sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 10000;');
+  sqlite.exec('CREATE TABLE IF NOT EXISTS rate_limit_coordinators (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL, expires_at INTEGER NOT NULL);');
+  sqlite.exec('DELETE FROM rate_limit_coordinators;');
   const kvMap = new Map<string, string>();
 
   const kvMock: KVNamespace = {
-    get: async (key: string) => kvMap.get(key) || null,
+    get: async (key: string, typeOrOptions?: any) => {
+      const raw = kvMap.get(key);
+      if (!raw) return null;
+      if (typeOrOptions === 'json' || typeOrOptions?.type === 'json') {
+        try {
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+      return raw;
+    },
     put: async (key: string, value: string) => {
       kvMap.set(key, value);
     },

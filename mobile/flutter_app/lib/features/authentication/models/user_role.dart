@@ -21,9 +21,9 @@ extension UserRoleExtension on UserRole {
       case UserRole.lgaAdmin:
         return 'LGA Administrator';
       case UserRole.wardAdmin:
-        return 'Ward Administrator';
+        return 'Ward Supervisor';
       case UserRole.pollingUnitStaff:
-        return 'Polling Unit Staff';
+        return 'Election Officer';
     }
   }
 
@@ -33,19 +33,19 @@ extension UserRoleExtension on UserRole {
     return this != UserRole.superAdmin;
   }
 
-  /// Short code for API/internal use.
+  /// Canonical role code matching backend CANONICAL_ROLES.
   String get code {
     switch (this) {
       case UserRole.superAdmin:
-        return 'super_admin';
+        return 'SUPER_ADMIN';
       case UserRole.stateAdmin:
-        return 'state_admin';
+        return 'STATE_ADMIN';
       case UserRole.lgaAdmin:
-        return 'lga_admin';
+        return 'LGA_ADMIN';
       case UserRole.wardAdmin:
-        return 'ward_admin';
+        return 'WARD_SUPERVISOR';
       case UserRole.pollingUnitStaff:
-        return 'polling_unit_staff';
+        return 'ELECTION_OFFICER';
     }
   }
 

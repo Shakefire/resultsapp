@@ -289,7 +289,7 @@ class _ReviewSubmissionScreenState extends State<ReviewSubmissionScreen> {
                               status: video != null ? 'Recorded' : 'Missing',
                               isCompleted: video != null,
                               summary: video != null
-                                  ? 'Duration: ${video.durationSeconds != null ? "${(video.durationSeconds! ~/ 60).toString().padLeft(2, '0')}:${(video.durationSeconds! % 60).toString().padLeft(2, '0')}" : "Recorded"} · Size: ${video.fileSizeFormatted}\nGPS: ${video.location?.latitudeFormatted ?? location?.latitudeFormatted ?? "6.618° N"}, ${video.location?.longitudeFormatted ?? location?.longitudeFormatted ?? "3.328° E"}'
+                                  ? 'Duration: ${video.durationSeconds != null ? "${(video.durationSeconds! ~/ 60).toString().padLeft(2, '0')}:${(video.durationSeconds! % 60).toString().padLeft(2, '0')}" : "Recorded"} · Size: ${video.fileSizeFormatted}\nGPS: ${video.location != null ? "${video.location!.latitudeFormatted}, ${video.location!.longitudeFormatted}" : (location != null ? "${location.latitudeFormatted}, ${location.longitudeFormatted}" : "Not acquired")}'
                                   : 'Please record declaration video',
                               onEdit: () => widget.onNavigateToStep(3),
                             ),

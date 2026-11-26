@@ -2,7 +2,7 @@
 // Administrative Governance, Polling Unit Administration, and Role-Scoped Views (/api/v2/admin)
 
 import { Hono } from 'hono';
-import { desc, eq, and, sql, like, inArray } from 'drizzle-orm';
+import { desc, eq, and, sql, inArray } from 'drizzle-orm';
 import type { Env } from '../../types/env';
 import { createDb } from '../../database/client';
 import { authMiddleware, type AuthVariables } from '../../middleware/auth';
@@ -10,18 +10,24 @@ import {
   requireSuperAdmin,
   enforceResultModificationRuleA,
   isSuperAdmin,
-  hasGeographicAuthority,
 } from '../../middleware/rbac';
-import { auditEvents } from '../../database/schema/audit';
+import { auditEvents, adminNotifications } from '../../database/schema/audit';
 import { states, lgas, wards, pollingUnits } from '../../database/schema/geography';
 import { elections, contests, parties } from '../../database/schema/elections';
 import { users, userAssignments } from '../../database/schema/users';
+import { resultCorrections } from '../../database/schema/results';
+import { collationAnomalies } from '../../database/schema/collation';
+import { evidenceFiles } from '../../database/schema/evidence';
+import { handleResultCorrection } from '../results/router';
 import { adminPublicationsRouter } from '../publication/admin-router';
+import { usersRouter } from '../users/router';
+import { CollationService } from '../collation/service';
 
 export const adminRouter = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
 adminRouter.use('*', authMiddleware);
 adminRouter.route('/publications', adminPublicationsRouter);
+adminRouter.route('/users', usersRouter);
 
 /**
  * Assesses latitude and longitude coordinates for anomalies
@@ -235,7 +241,7 @@ adminRouter.get('/polling-units', async (c) => {
   const data = rawUnits.map((pu) => {
     const coordAudit = assessCoordinates(pu.latitude, pu.longitude);
     return {
-      id: pu.id,
+      id: pu.delimitationCode || `${pu.stateCode}-${pu.lgaCode}-${pu.wardCode}-${pu.code}`,
       code: pu.code,
       name: pu.name,
       delimitationCode: pu.delimitationCode,
@@ -265,7 +271,6 @@ adminRouter.get('/polling-units', async (c) => {
  * Role-scoped administrative overview tailored to caller's active jurisdiction
  */
 adminRouter.get('/overview', async (c) => {
-  const caller = c.get('user');
   const callerAssignments = c.get('assignments');
   const db = createDb(c.env.DB);
 
@@ -481,7 +486,7 @@ adminRouter.get('/overview', async (c) => {
       },
       assignedPollingUnit: puRow
         ? {
-            id: puRow.id,
+            id: puRow.delimitationCode || `${puRow.stateCode}-${puRow.lgaCode}-${puRow.wardCode}-${puRow.code}`,
             name: puRow.name,
             delimitationCode: puRow.delimitationCode,
             latitude: puRow.latitude,
@@ -500,43 +505,357 @@ adminRouter.get('/overview', async (c) => {
 });
 
 /**
- * POST /api/v2/admin/results/:id/edit
+ * POST /api/v2/admin/results/:id/edit and PATCH /api/v2/admin/results/:id/edit
  * Authoritative Business Rule A Enforcement Endpoint:
  * ONLY SUPER_ADMIN is authorized to edit or correct an already submitted result.
  * All lower roles receive strict 403 FORBIDDEN_RESULT_MODIFICATION.
  */
-adminRouter.post('/results/:id/edit', enforceResultModificationRuleA, async (c) => {
-  const caller = c.get('user');
-  const authService = c.get('authService');
-  const submissionId = c.req.param('id');
+adminRouter.post('/results/:id/edit', enforceResultModificationRuleA, handleResultCorrection);
+adminRouter.patch('/results/:id/edit', enforceResultModificationRuleA, handleResultCorrection);
 
-  let body: any = {};
-  try {
-    body = await c.req.json();
-  } catch {
-    // Body optional or empty for test
+/**
+ * GET /api/v2/admin/results/:id/corrections
+ * Retrieves full audit revision history for a submitted result
+ */
+adminRouter.get('/results/:id/corrections', requireSuperAdmin(), async (c) => {
+  const db = createDb(c.env.DB);
+  const submissionId = c.req.param('id');
+  if (!submissionId) {
+    return c.json({ success: false, error: { code: 'BAD_REQUEST', message: 'Result ID required' } }, 400);
+  }
+  const corrections = await db
+    .select()
+    .from(resultCorrections)
+    .where(eq(resultCorrections.submissionId, submissionId))
+    .orderBy(desc(resultCorrections.correctedAt));
+  return c.json({ success: true, count: corrections.length, data: corrections });
+});
+
+/**
+ * GET /api/v2/admin/collation/jobs
+ * Audit background collation jobs. SUPER_ADMIN only.
+ */
+adminRouter.get('/collation/jobs', requireSuperAdmin(), async (c) => {
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+  const limit = Math.min(Number(c.req.query('limit')) || 50, 100);
+  const offset = Number(c.req.query('offset')) || 0;
+  const status = c.req.query('status');
+
+  const jobs = await service.getCollationJobs(limit, offset, status);
+  return c.json({ success: true, count: jobs.length, data: jobs });
+});
+
+/**
+ * GET /api/v2/admin/collation/jobs/:id
+ * Retrieve details of a specific collation job. SUPER_ADMIN only.
+ */
+adminRouter.get('/collation/jobs/:id', requireSuperAdmin(), async (c) => {
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+  const jobId = c.req.param('id');
+  if (!jobId) {
+    return c.json({ success: false, error: { code: 'BAD_REQUEST', message: 'Job ID required' } }, 400);
   }
 
-  const reason = body.reason || 'Administrative result figure adjustment by Super Admin';
+  const job = await service.getCollationJobById(jobId);
+  if (!job) {
+    return c.json(
+      { success: false, error: { code: 'NOT_FOUND', message: `Job '${jobId}' not found.` } },
+      404
+    );
+  }
+  return c.json({ success: true, data: job });
+});
 
-  await authService.logAudit({
-    actorId: caller.id,
-    action: 'RESULT_CORRECTED',
-    entityType: 'result_submission',
-    entityId: submissionId,
-    reason: `Super Admin authorized edit: ${reason}`,
-    beforeJson: body.before ? JSON.stringify(body.before) : null,
-    afterJson: body.after ? JSON.stringify(body.after) : null,
+/**
+ * GET /api/v2/admin/collation/anomalies
+ * Lists collation anomalies with geographic authority filtering.
+ */
+adminRouter.get('/collation/anomalies', async (c) => {
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  const contestId = c.req.query('contestId');
+  const severity = c.req.query('severity');
+  const isResolvedParam = c.req.query('isResolved');
+  let isResolved: boolean | undefined = undefined;
+  if (isResolvedParam === 'true' || isResolvedParam === '1') isResolved = true;
+  if (isResolvedParam === 'false' || isResolvedParam === '0') isResolved = false;
+
+  const anomalies = await service.getAnomalies(callerAssignments, { contestId, severity, isResolved });
+  return c.json({ success: true, count: anomalies.length, data: anomalies });
+});
+
+/**
+ * GET /api/v2/admin/collation/anomalies/:id
+ * Retrieve a specific anomaly by ID with geographic permission check.
+ */
+adminRouter.get('/collation/anomalies/:id', async (c) => {
+  const callerAssignments = c.get('assignments') || [];
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+  const anomalyId = c.req.param('id');
+  if (!anomalyId) {
+    return c.json({ success: false, error: { code: 'BAD_REQUEST', message: 'Anomaly ID required' } }, 400);
+  }
+
+  try {
+    const anomaly = await service.getAnomalyById(anomalyId, callerAssignments);
+    if (!anomaly) {
+      return c.json(
+        { success: false, error: { code: 'NOT_FOUND', message: `Anomaly '${anomalyId}' not found.` } },
+        404
+      );
+    }
+    return c.json({ success: true, data: anomaly });
+  } catch (err: any) {
+    if (err.message === 'FORBIDDEN_SCOPE') {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_GEOGRAPHIC_SCOPE',
+            message: 'Access denied: outside your administrative boundary.',
+          },
+        },
+        403
+      );
+    }
+    return c.json({ success: false, error: { code: 'ANOMALY_ERROR', message: err.message } }, 500);
+  }
+});
+
+/**
+ * GET /api/v2/admin/collation/dlq
+ * Dead-Letter Queue status & failed collation jobs inspection. SUPER_ADMIN only.
+ */
+adminRouter.get('/collation/dlq', requireSuperAdmin(), async (c) => {
+  const db = createDb(c.env.DB);
+  const service = new CollationService(db);
+
+  const failedJobs = await service.getCollationJobs(50, 0, 'failed');
+  return c.json({
+    success: true,
+    data: {
+      dlqQueueName: 'electoral-collation-dlq-v2-staging',
+      status: failedJobs.length > 0 ? 'attention_required' : 'healthy',
+      failedJobsCount: failedJobs.length,
+      failedJobs,
+    },
   });
+});
+
+/**
+ * GET /api/v2/admin/operations/status
+ * Comprehensive operational visibility into services, queues, DLQ, background jobs, anomalies, and health.
+ * Restricted to SUPER_ADMIN.
+ */
+adminRouter.get('/operations/status', requireSuperAdmin(), async (c) => {
+  const db = createDb(c.env.DB);
+  const collationService = new CollationService(db);
+
+  // 1. Service bindings status
+  const d1Healthy = Boolean(c.env.DB);
+  const r2Healthy = Boolean(c.env.EVIDENCE && typeof c.env.EVIDENCE.get === 'function');
+  const kvHealthy = Boolean(c.env.SESSIONS && typeof c.env.SESSIONS.get === 'function');
+  const queueHealthy = Boolean(c.env.COLLATION_ALERTS_QUEUE && typeof c.env.COLLATION_ALERTS_QUEUE.send === 'function');
+  const dlqHealthy = Boolean(c.env.COLLATION_DLQ && typeof c.env.COLLATION_DLQ.send === 'function');
+
+  // 2. Collation jobs & DLQ metrics
+  const failedJobs = await collationService.getCollationJobs(50, 0, 'failed');
+  const runningJobs = await collationService.getCollationJobs(50, 0, 'processing');
+
+  // 3. Collation anomalies count
+  const [anomalyCount] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(collationAnomalies)
+    .where(eq(collationAnomalies.isResolved, 0));
+
+  // 4. Recent audit events count
+  const [auditCount] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(auditEvents);
+
+  // 5. Evidence files count
+  const [evidenceCount] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(evidenceFiles);
 
   return c.json({
     success: true,
-    message: 'Authoritative Business Rule A verified: Result correction applied by SUPER_ADMIN.',
     data: {
-      submissionId,
-      adjustedBy: caller.loginId,
-      adjustedAt: new Date().toISOString(),
-      reason,
+      timestamp: new Date().toISOString(),
+      services: {
+        d1: d1Healthy ? 'healthy' : 'unhealthy',
+        r2: r2Healthy ? 'healthy' : 'unhealthy',
+        kv: kvHealthy ? 'healthy' : 'unhealthy',
+        queue: queueHealthy ? 'healthy' : 'unhealthy',
+        dlq: dlqHealthy ? 'healthy' : 'unhealthy',
+      },
+      operations: {
+        openAnomaliesCount: Number(anomalyCount?.count || 0),
+        failedJobsCount: failedJobs.length,
+        runningJobsCount: runningJobs.length,
+        totalAuditEventsCount: Number(auditCount?.count || 0),
+        totalEvidenceFilesCount: Number(evidenceCount?.count || 0),
+      },
+      recentFailedJobs: failedJobs.slice(0, 5),
+    },
+  });
+});
+
+/**
+ * GET /api/v2/admin/notifications
+ * Administrative in-platform notification query.
+ * Strictly scoped by caller's role and geographic jurisdiction.
+ */
+adminRouter.get('/notifications', async (c) => {
+  const callerAssignments = c.get('assignments');
+  const db = createDb(c.env.DB);
+
+  // If user only has ELECTION_OFFICER (no admin/supervisor role), deny access
+  const hasAdminOrSupervisorRole = callerAssignments.some((a) =>
+    a.isActive && ['SUPER_ADMIN', 'STATE_ADMIN', 'LGA_ADMIN', 'WARD_SUPERVISOR'].includes(a.role)
+  );
+  if (!hasAdminOrSupervisorRole) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Administrative notification access is restricted to supervisors and administrators.',
+        },
+      },
+      403
+    );
+  }
+
+  const unreadOnly = c.req.query('unreadOnly') === 'true' || c.req.query('unreadOnly') === '1';
+  const notificationType = c.req.query('type')?.trim();
+  const limit = Math.min(Number(c.req.query('limit')) || 50, 100);
+  const offset = Number(c.req.query('offset')) || 0;
+
+  const conditions = [];
+  if (unreadOnly) {
+    conditions.push(eq(adminNotifications.isRead, 0));
+  }
+  if (notificationType) {
+    conditions.push(eq(adminNotifications.notificationType, notificationType));
+  }
+
+  // Geographic scoping based on caller's highest role
+  if (!isSuperAdmin(callerAssignments)) {
+    const stateAdmin = callerAssignments.find((a) => a.isActive && a.role === 'STATE_ADMIN');
+    const lgaAdmin = callerAssignments.find((a) => a.isActive && a.role === 'LGA_ADMIN');
+    const wardSupervisor = callerAssignments.find((a) => a.isActive && a.role === 'WARD_SUPERVISOR');
+
+    if (stateAdmin) {
+      conditions.push(
+        sql`(${adminNotifications.stateCode} = ${stateAdmin.stateCode} OR ${adminNotifications.stateCode} IS NULL)`
+      );
+    } else if (lgaAdmin) {
+      conditions.push(
+        sql`(${adminNotifications.stateCode} = ${lgaAdmin.stateCode} AND (${adminNotifications.lgaCode} = ${lgaAdmin.lgaCode} OR ${adminNotifications.lgaCode} IS NULL))`
+      );
+    } else if (wardSupervisor) {
+      conditions.push(
+        sql`(${adminNotifications.stateCode} = ${wardSupervisor.stateCode} AND ${adminNotifications.lgaCode} = ${wardSupervisor.lgaCode} AND (${adminNotifications.wardCode} = ${wardSupervisor.wardCode} OR ${adminNotifications.wardCode} IS NULL))`
+      );
+    }
+  }
+
+  const notifications = await db
+    .select()
+    .from(adminNotifications)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(adminNotifications.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  return c.json({
+    success: true,
+    count: notifications.length,
+    data: notifications,
+  });
+});
+
+/**
+ * PATCH /api/v2/admin/notifications/:id/read
+ * Marks a notification as read.
+ */
+adminRouter.patch('/notifications/:id/read', async (c) => {
+  const callerAssignments = c.get('assignments');
+  const db = createDb(c.env.DB);
+  const id = c.req.param('id');
+
+  const [existing] = await db
+    .select()
+    .from(adminNotifications)
+    .where(eq(adminNotifications.id, id))
+    .limit(1);
+
+  if (!existing) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: `Notification '${id}' not found.`,
+        },
+      },
+      404
+    );
+  }
+
+  // Geographic authorization check
+  if (!isSuperAdmin(callerAssignments)) {
+    const hasAuthority = callerAssignments.some((a) => {
+      if (!a.isActive) return false;
+      if (a.role === 'STATE_ADMIN') {
+        return !existing.stateCode || a.stateCode === existing.stateCode;
+      }
+      if (a.role === 'LGA_ADMIN') {
+        return (
+          (!existing.stateCode || a.stateCode === existing.stateCode) &&
+          (!existing.lgaCode || a.lgaCode === existing.lgaCode)
+        );
+      }
+      if (a.role === 'WARD_SUPERVISOR') {
+        return (
+          (!existing.stateCode || a.stateCode === existing.stateCode) &&
+          (!existing.lgaCode || a.lgaCode === existing.lgaCode) &&
+          (!existing.wardCode || a.wardCode === existing.wardCode)
+        );
+      }
+      return false;
+    });
+
+    if (!hasAuthority) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_SCOPE',
+            message: 'You do not have authority to manage notifications outside your jurisdiction.',
+          },
+        },
+        403
+      );
+    }
+  }
+
+  await db
+    .update(adminNotifications)
+    .set({ isRead: 1 })
+    .where(eq(adminNotifications.id, id));
+
+  return c.json({
+    success: true,
+    data: {
+      id,
+      isRead: 1,
     },
   });
 });

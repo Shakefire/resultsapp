@@ -31,17 +31,26 @@ function cleanHardeningRecords() {
     DELETE FROM aggregated_results;
     DELETE FROM collation_anomalies;
     DELETE FROM collation_jobs;
+    DELETE FROM admin_notifications;
     DELETE FROM submission_party_votes WHERE submission_id LIKE 'sub-%' OR submission_id LIKE 'race-%' OR submission_id LIKE 'load-%';
     DELETE FROM result_corrections WHERE submission_id LIKE 'sub-%' OR submission_id LIKE 'race-%' OR submission_id LIKE 'load-%';
     DELETE FROM evidence_files WHERE id LIKE 'race-%' OR id LIKE 'load-%' OR submission_id LIKE 'sub-%' OR submission_id LIKE 'race-%';
     DELETE FROM result_submissions WHERE id LIKE 'sub-%' OR id LIKE 'race-%' OR id LIKE 'load-%';
     DELETE FROM idempotency_keys WHERE operation = 'RESULT_SUBMIT';
     DELETE FROM user_sessions WHERE user_id = 'user-po-officer-02';
-    DELETE FROM audit_events WHERE actor_id = 'user-po-officer-02';
     DELETE FROM user_assignments WHERE user_id = 'user-po-officer-02' OR id LIKE 'test-hard-%';
     DELETE FROM user_credentials WHERE user_id = 'user-po-officer-02';
-    DELETE FROM users WHERE id = 'user-po-officer-02';
   `);
+  try {
+    sqlite.exec("DELETE FROM users WHERE id = 'user-po-officer-02';");
+  } catch {
+    // Expected: Users referenced by immutable audit logs are preserved by SQLite foreign keys
+  }
+  try {
+    sqlite.exec("DELETE FROM audit_events WHERE actor_id = 'user-po-officer-02';");
+  } catch {
+    // Expected: audit_events are strictly immutable and protected by SQLite engine triggers
+  }
 }
 
 describe('Phase 8 Advanced Concurrency & Atomicity Hardening', () => {
@@ -232,7 +241,8 @@ describe('Phase 8 Advanced Concurrency & Atomicity Hardening', () => {
 
   // ── 3. Multi-Device & Independent Session Revocation ───────────────────────
   it('supports multiple concurrent sessions per user and allows independent session revocation', async () => {
-    const { env } = createTestEnv();
+    const { env, sqlite } = createTestEnv();
+    sqlite.exec(`DELETE FROM user_sessions WHERE user_id = (SELECT id FROM users WHERE login_id = 'po.amac.pu001')`);
 
     // 1. Login on Device 1
     const req1 = new Request('http://localhost/api/v2/auth/login', {
@@ -271,8 +281,9 @@ describe('Phase 8 Advanced Concurrency & Atomicity Hardening', () => {
     const sessionsData: any = await sessionsRes.json();
     expect(sessionsData.data.totalActive).toBeGreaterThanOrEqual(2);
 
-    const device2Session = sessionsData.data.sessions.find((s: any) => s.userAgent === 'Device-2-Tablet');
+    const device2Session = sessionsData.data.sessions.find((s: any) => s.id === data2.data.sessionId);
     expect(device2Session).toBeDefined();
+    expect(device2Session.userAgent).toBe('Device-2-Tablet');
 
     // 4. Revoke Device 2 session specifically
     const revokeRes = await app.fetch(
@@ -426,8 +437,9 @@ describe('Phase 8 Advanced Concurrency & Atomicity Hardening', () => {
 
   // ── 8. Rate Limiting Protection ─────────────────────────────────────────────
   it('enforces sliding-window rate limiting on sensitive authentication endpoint after burst exceeding threshold', async () => {
-    const { env } = createTestEnv();
+    const { env, sqlite } = createTestEnv();
     resetRateLimitStore();
+    sqlite.exec('DELETE FROM rate_limit_coordinators;');
 
     // Send 50 valid requests within the allowed quota
     const requests = Array.from({ length: 50 }).map(() =>

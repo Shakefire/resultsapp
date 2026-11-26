@@ -2,11 +2,31 @@
 // Queue message contracts for Smart Electoral Results V2
 
 export type CollationAlertMessageType =
+  | 'RESULT_SUBMITTED'
   | 'COLLATION_RECALCULATE'
   | 'SUPER_ADMIN_CORRECTION_ALERT'
   | 'TURNOUT_ANOMALY_ALERT'
   | 'DISCREPANCY_ALERT'
   | 'SYSTEM_AUDIT_LOG';
+
+export interface ResultSubmittedMessage {
+  eventId?: string;
+  type: 'RESULT_SUBMITTED';
+  electionId?: string;
+  contestId: string;
+  submissionId: string;
+  pollingUnitId?: string;
+  delimitationCode?: string;
+  stateCode?: string;
+  lgaCode?: string;
+  wardCode?: string;
+  pollingUnitCode?: string;
+  revision?: number;
+  totalVotesCast?: number;
+  totalValidVotes?: number;
+  submittedBy?: string;
+  timestamp: string;
+}
 
 export interface CollationRecalculateMessage {
   type: 'COLLATION_RECALCULATE';
@@ -57,6 +77,7 @@ export interface SystemAuditLogMessage {
 }
 
 export type QueueMessage =
+  | ResultSubmittedMessage
   | CollationRecalculateMessage
   | SuperAdminCorrectionAlertMessage
   | TurnoutAnomalyAlertMessage

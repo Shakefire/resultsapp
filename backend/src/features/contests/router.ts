@@ -2,7 +2,7 @@
 // Phase 3 Contest Management, Jurisdiction & Participation Endpoints (/api/v2/contests)
 
 import { Hono } from 'hono';
-import { eq, and, desc, sql, like } from 'drizzle-orm';
+import { eq, and, or, desc, sql, like } from 'drizzle-orm';
 import type { Env } from '../../types/env';
 import { createDb } from '../../database/client';
 import { authMiddleware, type AuthVariables } from '../../middleware/auth';
@@ -856,4 +856,223 @@ contestsRouter.post('/:id/candidates', requireSuperAdmin(), async (c) => {
     },
     201
   );
+});
+
+/**
+ * GET /api/v2/contests/:id/participants
+ * List participating political parties and their candidate in this contest
+ */
+contestsRouter.get('/:id/participants', async (c) => {
+  const contestId = c.req.param('id');
+  const db = createDb(c.env.DB);
+
+  const rows = await db
+    .select({
+      contestId: contestParties.contestId,
+      partyId: contestParties.partyId,
+      candidateId: contestParties.candidateId,
+      isActive: contestParties.isActive,
+      partyCode: parties.code,
+      partyName: parties.name,
+      displayOrder: parties.displayOrder,
+      candidateFirstName: candidates.firstName,
+      candidateLastName: candidates.lastName,
+      candidateRunningMate: candidates.runningMateName,
+      ballotOrder: candidates.ballotOrder,
+    })
+    .from(contestParties)
+    .innerJoin(parties, eq(contestParties.partyId, parties.id))
+    .leftJoin(candidates, eq(contestParties.candidateId, candidates.id))
+    .where(eq(contestParties.contestId, contestId))
+    .orderBy(parties.displayOrder, parties.code);
+
+  return c.json({
+    success: true,
+    count: rows.length,
+    data: rows,
+  });
+});
+
+/**
+ * POST /api/v2/contests/:id/participants
+ * Register or update contest participation for a party. Restricted to SUPER_ADMIN.
+ */
+contestsRouter.post('/:id/participants', requireSuperAdmin(), async (c) => {
+  const caller = c.get('user');
+  const authService = c.get('authService');
+  const contestId = c.req.param('id');
+  const db = createDb(c.env.DB);
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(
+      { success: false, error: { code: 'INVALID_REQUEST', message: 'Body must be valid JSON.' } },
+      400
+    );
+  }
+
+  const { partyId, candidateId } = body;
+  if (!partyId) {
+    return c.json(
+      { success: false, error: { code: 'MISSING_FIELD', message: 'Field "partyId" is required.' } },
+      400
+    );
+  }
+
+  const [contest] = await db.select().from(contests).where(eq(contests.id, contestId)).limit(1);
+  if (!contest) {
+    return c.json({ success: false, error: { code: 'NOT_FOUND', message: 'Contest not found.' } }, 404);
+  }
+
+  const [party] = await db
+    .select()
+    .from(parties)
+    .where(or(eq(parties.id, partyId), eq(parties.code, partyId.toUpperCase())))
+    .limit(1);
+  if (!party) {
+    return c.json({ success: false, error: { code: 'NOT_FOUND', message: 'Party not found.' } }, 404);
+  }
+
+  if (candidateId) {
+    const [cand] = await db.select().from(candidates).where(eq(candidates.id, candidateId)).limit(1);
+    if (!cand) {
+      return c.json({ success: false, error: { code: 'NOT_FOUND', message: 'Candidate not found.' } }, 404);
+    }
+  }
+
+  await db
+    .insert(contestParties)
+    .values({
+      contestId,
+      partyId: party.id,
+      candidateId: candidateId || null,
+      isActive: 1,
+    })
+    .onConflictDoUpdate({
+      target: [contestParties.contestId, contestParties.partyId],
+      set: {
+        isActive: 1,
+        ...(candidateId ? { candidateId } : {}),
+      },
+    });
+
+  await authService.logAudit({
+    actorId: caller.id,
+    action: 'CONTEST_PARTICIPANT_ADDED',
+    entityType: 'contest_party',
+    entityId: `${contestId}:${partyId}`,
+    reason: `Configured party ${party.code} in contest ${contestId}`,
+  });
+
+  return c.json(
+    {
+      success: true,
+      message: 'Contest participant configured successfully.',
+      data: {
+        contestId,
+        partyId,
+        candidateId: candidateId || null,
+        isActive: 1,
+      },
+    },
+    201
+  );
+});
+
+/**
+ * PATCH /api/v2/contests/:id/participants/:partyId
+ * Update contest participation. Restricted to SUPER_ADMIN.
+ */
+contestsRouter.patch('/:id/participants/:partyId', requireSuperAdmin(), async (c) => {
+  const caller = c.get('user');
+  const authService = c.get('authService');
+  const contestId = c.req.param('id');
+  const partyParam = c.req.param('partyId');
+  const db = createDb(c.env.DB);
+
+  const [party] = await db
+    .select()
+    .from(parties)
+    .where(or(eq(parties.id, partyParam), eq(parties.code, partyParam.toUpperCase())))
+    .limit(1);
+  const targetPartyId = party ? party.id : partyParam;
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(
+      { success: false, error: { code: 'INVALID_REQUEST', message: 'Body must be valid JSON.' } },
+      400
+    );
+  }
+
+  const { isActive, candidateId } = body;
+  const updates: Record<string, any> = {};
+  if (isActive !== undefined) updates.isActive = isActive ? 1 : 0;
+  if (candidateId !== undefined) updates.candidateId = candidateId;
+
+  if (Object.keys(updates).length === 0) {
+    return c.json(
+      { success: false, error: { code: 'NO_UPDATES', message: 'No valid update fields provided.' } },
+      400
+    );
+  }
+
+  await db
+    .update(contestParties)
+    .set(updates)
+    .where(and(eq(contestParties.contestId, contestId), eq(contestParties.partyId, targetPartyId)));
+
+  await authService.logAudit({
+    actorId: caller.id,
+    action: 'CONTEST_PARTICIPANT_UPDATED',
+    entityType: 'contest_party',
+    entityId: `${contestId}:${targetPartyId}`,
+    reason: `Updated participant fields: ${Object.keys(updates).join(', ')}`,
+  });
+
+  return c.json({
+    success: true,
+    message: 'Contest participant updated.',
+  });
+});
+
+/**
+ * DELETE /api/v2/contests/:id/participants/:partyId
+ * Deactivate contest participant. Restricted to SUPER_ADMIN.
+ */
+contestsRouter.delete('/:id/participants/:partyId', requireSuperAdmin(), async (c) => {
+  const caller = c.get('user');
+  const authService = c.get('authService');
+  const contestId = c.req.param('id');
+  const partyParam = c.req.param('partyId');
+  const db = createDb(c.env.DB);
+
+  const [party] = await db
+    .select()
+    .from(parties)
+    .where(or(eq(parties.id, partyParam), eq(parties.code, partyParam.toUpperCase())))
+    .limit(1);
+  const targetPartyId = party ? party.id : partyParam;
+
+  await db
+    .update(contestParties)
+    .set({ isActive: 0 })
+    .where(and(eq(contestParties.contestId, contestId), eq(contestParties.partyId, targetPartyId)));
+
+  await authService.logAudit({
+    actorId: caller.id,
+    action: 'CONTEST_PARTICIPANT_REMOVED',
+    entityType: 'contest_party',
+    entityId: `${contestId}:${targetPartyId}`,
+    reason: `Deactivated participation in contest ${contestId}`,
+  });
+
+  return c.json({
+    success: true,
+    message: 'Contest participant deactivated.',
+  });
 });

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../core/services/api_client.dart';
 import '../models/political_party.dart';
 
 /// In-memory party list shared by the result form and the admin party screen.
@@ -23,18 +24,27 @@ class LocalPartyCatalog {
 }
 
 /// Service responsible for retrieving political parties for the result form.
-/// Uses a local catalog or the built-in offline list. No network calls.
+/// Queries the backend API /api/v2/parties and caches to persistent storage.
 class PartyService {
-  PartyService({LocalPartyCatalog? catalog, this.enablePersistence = true})
-      : _catalog = catalog;
+  PartyService({
+    LocalPartyCatalog? catalog,
+    this.enablePersistence = true,
+    ApiClient? apiClient,
+  })  : _catalog = catalog,
+        _apiClient = apiClient ?? ApiClient.instance();
 
   final LocalPartyCatalog? _catalog;
   final bool enablePersistence;
+  final ApiClient _apiClient;
 
   /// In-memory cache by election ID
   static final Map<String, List<PoliticalParty>> _memoryCache = {};
 
-  /// Default baseline registered INEC parties used when no local catalog is supplied.
+  static void clearCache() {
+    _memoryCache.clear();
+  }
+
+  /// Default baseline registered INEC parties used when completely offline.
   static const List<PoliticalParty> defaultFallbackParties = [
     PoliticalParty(id: 'party-a', code: 'A', name: 'Accord', registrationCode: 'INEC/PP/001', displayOrder: 1),
     PoliticalParty(id: 'party-aa', code: 'AA', name: 'Action Alliance', registrationCode: 'INEC/PP/002', displayOrder: 2),
@@ -56,7 +66,7 @@ class PartyService {
     PoliticalParty(id: 'party-zlp', code: 'ZLP', name: 'Zenith Labour Party', registrationCode: 'INEC/PP/018', displayOrder: 18),
   ];
 
-  /// Retrieves eligible political parties for a given election from local data.
+  /// Retrieves eligible political parties for a given election from API or cache.
   Future<List<PoliticalParty>> getPartiesForElection(String electionId, {bool forceRefresh = false}) async {
     if (_catalog != null) {
       return _catalog.activeSorted();
@@ -68,17 +78,39 @@ class PartyService {
       return _memoryCache[electionId]!;
     }
 
-    // Try reading from persistent offline storage
+    // 1. Fetch real party list from backend
+    try {
+      final res = await _apiClient.get('/api/v2/parties');
+      final list = (res['data'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map((p) => PoliticalParty(
+                    id: (p['id'] ?? '') as String,
+                    code: (p['code'] ?? '') as String,
+                    name: (p['name'] ?? '') as String,
+                    registrationCode: (p['registrationCode'] ?? p['registration_code'] ?? '') as String,
+                    displayOrder: (p['displayOrder'] ?? p['display_order'] as num?)?.toInt() ?? 100,
+                  ))
+              .toList() ??
+          [];
+
+      if (list.isNotEmpty) {
+        _memoryCache[electionId] = list;
+        await _persistParties(cacheKey, list);
+        return list;
+      }
+    } catch (e) {
+      debugPrint('[PartyService] Network fetch failed, falling back to cache: $e');
+    }
+
+    // 2. Try reading from persistent offline storage
     final cached = await _loadPersistedParties(cacheKey);
     if (cached.isNotEmpty) {
       _memoryCache[electionId] = cached;
       return cached;
     }
 
-    // Ultimate fallback baseline
-    _memoryCache[electionId] = defaultFallbackParties;
-    await _persistParties(cacheKey, defaultFallbackParties);
-    return defaultFallbackParties;
+    // 3. If both remote and local offline caches are empty, do not fabricate parties
+    throw Exception('No registered political parties found in offline storage. Connect to network to synchronize ballot parties.');
   }
 
   Future<File?> _getCacheFile(String key) async {
@@ -100,8 +132,8 @@ class PartyService {
     try {
       final file = await _getCacheFile(key);
       if (file == null) return;
-      final jsonStr = jsonEncode(parties.map((p) => p.toJson()).toList());
-      await file.writeAsString(jsonStr);
+      final jsonList = parties.map((p) => p.toJson()).toList();
+      await file.writeAsString(jsonEncode(jsonList));
     } catch (_) {}
   }
 
@@ -109,19 +141,13 @@ class PartyService {
     try {
       final file = await _getCacheFile(key);
       if (file == null || !await file.exists()) return [];
-      final jsonStr = await file.readAsString();
-      if (jsonStr.isNotEmpty) {
-        final decoded = jsonDecode(jsonStr);
-        if (decoded is List) {
-          return decoded.map((e) => PoliticalParty.fromJson(Map<String, dynamic>.from(e as Map))).toList();
-        }
-      }
-    } catch (_) {}
-    return [];
-  }
-
-  /// Clears in-memory cache to force re-fetch
-  static void clearCache() {
-    _memoryCache.clear();
+      final content = await file.readAsString();
+      final decoded = jsonDecode(content) as List<dynamic>;
+      return decoded
+          .map((item) => PoliticalParty.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 }

@@ -339,6 +339,7 @@ export function validateFormEC8AMath(input: {
   accreditedVoters: unknown;
   rejectedBallots: unknown;
   partyVotes: Array<{ partyId: string; voteCount: unknown }>;
+  isProvisional?: boolean;
 }): {
   registeredVoters: number;
   accreditedVoters: number;
@@ -351,7 +352,15 @@ export function validateFormEC8AMath(input: {
   const acc = validateIntegerMetric(input.accreditedVoters, 'accreditedVoters');
   const rej = validateIntegerMetric(input.rejectedBallots, 'rejectedBallots');
 
-  if (acc > reg) {
+  const isProvisional = Boolean(input.isProvisional);
+  if (!isProvisional && reg <= 0) {
+    throw new NumericalPrecisionError(
+      'INVALID_REGISTERED_VOTERS',
+      'Ordinary Form EC8A submission requires registeredVoters to be greater than zero. Zero registered-voter exceptions apply only to explicitly identified provisional records.'
+    );
+  }
+
+  if (reg > 0 && acc > reg) {
     throw new NumericalPrecisionError(
       'INVALID_ACCREDITATION',
       `Accredited voters (${acc}) cannot exceed registered voters (${reg}).`

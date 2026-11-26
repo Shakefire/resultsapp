@@ -6,7 +6,7 @@ import 'package:smart_electoral_results_app/features/result_submission/models/ev
 import 'package:smart_electoral_results_app/features/result_submission/models/submission_state.dart';
 import 'package:smart_electoral_results_app/features/result_submission/models/result_submission_payload.dart';
 import 'package:smart_electoral_results_app/features/result_submission/controllers/result_submission_controller.dart';
-import 'package:smart_electoral_results_app/features/polling_unit/repositories/mock_polling_unit_repository.dart';
+import 'mocks/mock_polling_unit_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

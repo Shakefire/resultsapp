@@ -8,6 +8,8 @@ import {
   contests,
   elections,
   aggregatedResults,
+  auditEvents,
+  resultCorrections,
 } from '../../database/schema';
 
 export class PublicationService {
@@ -116,6 +118,17 @@ export class PublicationService {
       throw new Error(`CONTEST_NOT_FOUND: Contest '${contestId}' does not exist.`);
     }
 
+    // Verify election exists
+    const [election] = await this.db
+      .select()
+      .from(elections)
+      .where(eq(elections.id, contest.electionId))
+      .limit(1);
+
+    if (!election) {
+      throw new Error(`ELECTION_NOT_FOUND: Election '${contest.electionId}' does not exist.`);
+    }
+
     // Verify collated aggregated results exist
     const [agg] = await this.db
       .select()
@@ -131,57 +144,73 @@ export class PublicationService {
 
     const now = new Date().toISOString();
     const existing = await this.getPublication(contestId);
+    const pubId = existing?.id || crypto.randomUUID();
+    const auditId = crypto.randomUUID();
+
+    const resultObj = {
+      id: pubId,
+      contestId,
+      electionId: contest.electionId,
+      status: 'published',
+      publishedAt: now,
+      publishedBy: adminUserId,
+      notes: notes || existing?.notes || null,
+    };
+
+    const auditEntry = this.db.insert(auditEvents).values({
+      id: auditId,
+      actorId: adminUserId,
+      action: 'CONTEST_PUBLISHED',
+      entityType: 'contest',
+      entityId: contestId,
+      reason: `Contest '${contest.name}' officially published by ${adminUserId}`,
+      afterJson: JSON.stringify(resultObj),
+    });
 
     if (existing) {
-      await this.db
-        .update(publishedContests)
-        .set({
+      await this.db.batch([
+        this.db
+          .update(publishedContests)
+          .set({
+            status: 'published',
+            publishedBy: adminUserId,
+            publishedAt: now,
+            unpublishedBy: null,
+            unpublishedAt: null,
+            unpublishReason: null,
+            notes: notes || existing.notes,
+            updatedAt: now,
+          })
+          .where(eq(publishedContests.id, existing.id)),
+        auditEntry,
+      ]);
+    } else {
+      const [corrRow] = await this.db
+        .select({ count: sql<number>`count(*)` })
+        .from(resultCorrections)
+        .where(eq(resultCorrections.contestId, contestId));
+      const initialCorrCount = corrRow ? Number(corrRow.count) : 0;
+
+      await this.db.batch([
+        this.db.insert(publishedContests).values({
+          id: pubId,
+          contestId,
+          electionId: contest.electionId,
           status: 'published',
           publishedBy: adminUserId,
           publishedAt: now,
-          unpublishedBy: null,
-          unpublishedAt: null,
-          unpublishReason: null,
-          notes: notes || existing.notes,
+          hasCorrections: initialCorrCount > 0 ? 1 : 0,
+          correctionCount: initialCorrCount,
+          lastCorrectionAt: initialCorrCount > 0 ? now : null,
+          notes: notes || null,
+          createdAt: now,
           updatedAt: now,
-        })
-        .where(eq(publishedContests.id, existing.id));
-
-      return {
-        id: existing.id,
-        contestId,
-        electionId: contest.electionId,
-        status: 'published',
-        publishedAt: now,
-        publishedBy: adminUserId,
-        notes: notes || existing.notes,
-      };
-    } else {
-      const pubId = crypto.randomUUID();
-      await this.db.insert(publishedContests).values({
-        id: pubId,
-        contestId,
-        electionId: contest.electionId,
-        status: 'published',
-        publishedBy: adminUserId,
-        publishedAt: now,
-        hasCorrections: 0,
-        correctionCount: 0,
-        notes: notes || null,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      return {
-        id: pubId,
-        contestId,
-        electionId: contest.electionId,
-        status: 'published',
-        publishedAt: now,
-        publishedBy: adminUserId,
-        notes: notes || null,
-      };
+        }),
+        auditEntry,
+      ]);
     }
+
+    return resultObj;
   }
 
   /**
@@ -198,18 +227,8 @@ export class PublicationService {
     }
 
     const now = new Date().toISOString();
-    await this.db
-      .update(publishedContests)
-      .set({
-        status: 'unpublished',
-        unpublishedBy: adminUserId,
-        unpublishedAt: now,
-        unpublishReason: reason.trim(),
-        updatedAt: now,
-      })
-      .where(eq(publishedContests.id, existing.id));
-
-    return {
+    const auditId = crypto.randomUUID();
+    const unpublishObj = {
       id: existing.id,
       contestId,
       status: 'unpublished',
@@ -217,6 +236,30 @@ export class PublicationService {
       unpublishedBy: adminUserId,
       unpublishReason: reason.trim(),
     };
+
+    await this.db.batch([
+      this.db
+        .update(publishedContests)
+        .set({
+          status: 'unpublished',
+          unpublishedBy: adminUserId,
+          unpublishedAt: now,
+          unpublishReason: reason.trim(),
+          updatedAt: now,
+        })
+        .where(eq(publishedContests.id, existing.id)),
+      this.db.insert(auditEvents).values({
+        id: auditId,
+        actorId: adminUserId,
+        action: 'CONTEST_UNPUBLISHED',
+        entityType: 'contest',
+        entityId: contestId,
+        reason: `Contest '${contestId}' unpublished. Reason: ${reason.trim()}`,
+        afterJson: JSON.stringify(unpublishObj),
+      }),
+    ]);
+
+    return unpublishObj;
   }
 
   /**
@@ -240,31 +283,31 @@ export class PublicationService {
     const now = new Date().toISOString();
     const historyId = crypto.randomUUID();
 
-    // 1. Insert into published_result_history
-    await this.db.insert(publishedResultHistory).values({
-      id: historyId,
-      contestId,
-      correctionId: data.correctionId || null,
-      previousRevision: data.previousRevision,
-      newRevision: data.newRevision,
-      summaryDiff: data.summaryDiff,
-      reason: data.reason,
-      correctedBy: data.correctedBy,
-      correctedAt: now,
-      snapshotFiguresJson: data.snapshotFiguresJson || null,
-      createdAt: now,
-    });
-
-    // 2. Mark publishedContests with correction flag
-    await this.db
-      .update(publishedContests)
-      .set({
-        hasCorrections: 1,
-        correctionCount: (existing.correctionCount || 0) + 1,
-        lastCorrectionAt: now,
-        updatedAt: now,
-      })
-      .where(eq(publishedContests.id, existing.id));
+    // 1 & 2. Atomic batch insert into published_result_history and update publishedContests
+    await this.db.batch([
+      this.db.insert(publishedResultHistory).values({
+        id: historyId,
+        contestId,
+        correctionId: data.correctionId || null,
+        previousRevision: data.previousRevision,
+        newRevision: data.newRevision,
+        summaryDiff: data.summaryDiff,
+        reason: data.reason,
+        correctedBy: data.correctedBy,
+        correctedAt: now,
+        snapshotFiguresJson: data.snapshotFiguresJson || null,
+        createdAt: now,
+      }),
+      this.db
+        .update(publishedContests)
+        .set({
+          hasCorrections: 1,
+          correctionCount: (existing.correctionCount || 0) + 1,
+          lastCorrectionAt: now,
+          updatedAt: now,
+        })
+        .where(eq(publishedContests.id, existing.id)),
+    ]);
 
     return {
       historyId,

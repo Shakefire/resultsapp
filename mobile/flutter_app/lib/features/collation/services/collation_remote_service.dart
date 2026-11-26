@@ -2,13 +2,15 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../../../core/config/backend_config.dart';
 import '../models/collation_models.dart';
 
 class CollationRemoteService {
   CollationRemoteService({
-    this.baseUrl = 'http://127.0.0.1:8787',
-    this.enableNetwork = false,
-  });
+    String? baseUrl,
+    bool? enableNetwork,
+  })  : baseUrl = baseUrl ?? BackendConfig.apiBaseUrl,
+        enableNetwork = enableNetwork ?? true;
 
   final String baseUrl;
   final bool enableNetwork;
@@ -40,69 +42,15 @@ class CollationRemoteService {
       }
     }
 
-    // Resilient Fallback / Demo collation overview
+    // Empty overview on connection failure
     return const CollationOverview(
       scope: CollationScope(
-        role: 'SUPER_ADMIN',
-        level: 'national',
-        entityCode: 'NATIONAL',
-        entityName: 'Federation of Nigeria',
+        role: 'STAFF',
+        level: 'unknown',
+        entityCode: '',
+        entityName: '',
       ),
-      contests: [
-        ContestCollationSummary(
-          contestId: 'CONT-PRES-2027',
-          contestName: 'Presidential Election 2027',
-          electionId: 'ELEC-GEN-2027',
-          geographicScope: 'national',
-          level: 'national',
-          entityCode: 'NATIONAL',
-          entityName: 'Federation of Nigeria',
-          registeredVoters: 93469008,
-          accreditedVoters: 25300000,
-          totalValidVotes: 24000000,
-          totalVotesCast: 24900000,
-          totalPollingUnits: 176846,
-          submittedPollingUnits: 142100,
-          outstandingPollingUnits: 34746,
-          coveragePercentage: 80.35,
-          partyVotes: [
-            PartyVoteTally(
-              partyId: 'party-apc',
-              partyCode: 'APC',
-              partyName: 'All Progressives Congress',
-              candidateName: 'Bola Ahmed Tinubu',
-              voteCount: 9200000,
-              percentage: 38.33,
-            ),
-            PartyVoteTally(
-              partyId: 'party-pdp',
-              partyCode: 'PDP',
-              partyName: 'Peoples Democratic Party',
-              candidateName: 'Atiku Abubakar',
-              voteCount: 7800000,
-              percentage: 32.50,
-            ),
-            PartyVoteTally(
-              partyId: 'party-lp',
-              partyCode: 'LP',
-              partyName: 'Labour Party',
-              candidateName: 'Peter Obi',
-              voteCount: 6500000,
-              percentage: 27.08,
-            ),
-          ],
-          leader: PartyVoteTally(
-            partyId: 'party-apc',
-            partyCode: 'APC',
-            partyName: 'All Progressives Congress',
-            candidateName: 'Bola Ahmed Tinubu',
-            voteCount: 9200000,
-            percentage: 38.33,
-          ),
-          status: 'in_progress',
-          activeAnomaliesCount: 0,
-        ),
-      ],
+      contests: [],
     );
   }
 
@@ -244,6 +192,6 @@ class CollationRemoteService {
         return false;
       }
     }
-    return true;
+    return false;
   }
 }

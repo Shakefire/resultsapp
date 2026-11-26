@@ -14,11 +14,12 @@ import { adminRouter } from './features/admin/router';
 import { electionsRouter } from './features/elections/router';
 import { contestsRouter } from './features/contests/router';
 import { partiesRouter } from './features/parties/router';
+import { candidatesRouter } from './features/candidates/router';
 import { resultsRouter } from './features/results/router';
 import { evidenceRouter } from './features/evidence/router';
 import { syncRouter } from './features/sync/router';
 import { collationRouter } from './features/collation/router';
-import { publicResultsRouter } from './features/public/router';
+import { publicRouter } from './features/public/router';
 
 export const app = new Hono<{ Bindings: Env }>();
 
@@ -128,6 +129,16 @@ geography.get('/states', async (c) => {
   return c.json({ success: true, count: data.length, data });
 });
 
+geography.get('/states/:stateCode', async (c) => {
+  const db = createDb(c.env.DB);
+  const stateCode = c.req.param('stateCode').toUpperCase();
+  const [data] = await db.select().from(states).where(eq(states.code, stateCode)).limit(1);
+  if (!data) {
+    return c.json({ success: false, error: { code: 'NOT_FOUND', message: `State ${stateCode} not found` } }, 404);
+  }
+  return c.json({ success: true, data });
+});
+
 geography.get('/states/:stateCode/lgas', async (c) => {
   const db = createDb(c.env.DB);
   const stateCode = c.req.param('stateCode').toUpperCase();
@@ -160,22 +171,65 @@ geography.get('/states/:stateCode/lgas/:lgaCode/wards/:wardCode/polling-units', 
   return c.json({ success: true, count: data.length, data });
 });
 
+geography.get('/polling-units/search', async (c) => {
+  const db = createDb(c.env.DB);
+  const query = c.req.query('q') || '';
+  const limit = Math.min(100, Math.max(1, parseInt(c.req.query('limit') || '20', 10)));
+  if (!query || query.trim().length < 2) {
+    return c.json({ success: false, error: { code: 'INVALID_QUERY', message: 'Search query must be at least 2 characters.' } }, 400);
+  }
+  const term = `%${query.trim()}%`;
+  const data = await db
+    .select()
+    .from(pollingUnits)
+    .where(
+      sql`${pollingUnits.name} LIKE ${term} OR ${pollingUnits.delimitationCode} LIKE ${term}`
+    )
+    .limit(limit);
+  return c.json({ success: true, count: data.length, data });
+});
+
+geography.get('/polling-units/:delimitationCode', async (c) => {
+  const db = createDb(c.env.DB);
+  const delimCode = c.req.param('delimitationCode');
+  const [pu] = await db.select().from(pollingUnits).where(eq(pollingUnits.delimitationCode, delimCode)).limit(1);
+  if (!pu) {
+    return c.json({ success: false, error: { code: 'NOT_FOUND', message: `Polling unit ${delimCode} not found` } }, 404);
+  }
+  const [state] = await db.select().from(states).where(eq(states.code, pu.stateCode)).limit(1);
+  const [lga] = await db.select().from(lgas).where(and(eq(lgas.stateCode, pu.stateCode), eq(lgas.code, pu.lgaCode))).limit(1);
+  const [ward] = await db.select().from(wards).where(and(eq(wards.stateCode, pu.stateCode), eq(wards.lgaCode, pu.lgaCode), eq(wards.code, pu.wardCode))).limit(1);
+  return c.json({
+    success: true,
+    data: {
+      ...pu,
+      hierarchy: {
+        state: state || null,
+        lga: lga || null,
+        ward: ward || null,
+      },
+    },
+  });
+});
+
 app.route('/api/v2/geography', geography);
 
 // ── Phase 2 & 3 Authentication, Election Management & RBAC Endpoints ────────
 app.route('/api/v2/auth', authRouter);
 app.route('/api/v2/users', usersRouter);
+app.route('/api/v2/admin/users', usersRouter);
 app.route('/api/v2/roles', rolesRouter);
 app.route('/api/v2/assignments', assignmentsRouter);
 app.route('/api/v2/elections', electionsRouter);
 app.route('/api/v2/contests', contestsRouter);
 app.route('/api/v2/parties', partiesRouter);
+app.route('/api/v2/candidates', candidatesRouter);
 app.route('/api/v2/admin', adminRouter);
 app.route('/api/v2/results', resultsRouter);
 app.route('/api/v2/evidence', evidenceRouter);
 app.route('/api/v2/sync', syncRouter);
 app.route('/api/v2/collation', collationRouter);
-app.route('/api/v2/public/results', publicResultsRouter);
+app.route('/api/v2/public', publicRouter);
 
 // ── Future Phase Boundary Stubs (Strictly 501 Not Implemented) ──────────────────
 const notImplemented = (feature: string) => (c: any) =>

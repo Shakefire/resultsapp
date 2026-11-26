@@ -7,7 +7,7 @@ import type { Env } from '../../types/env';
 import { createDb } from '../../database/client';
 import { authMiddleware, type AuthVariables } from '../../middleware/auth';
 import { isSuperAdmin, hasGeographicAuthority } from '../../middleware/rbac';
-import { evidenceFiles } from '../../database/schema/evidence';
+import { evidenceFiles, evidenceUploadSessions } from '../../database/schema/evidence';
 import { resultSubmissions } from '../../database/schema/results';
 
 export const evidenceRouter = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
@@ -52,6 +52,149 @@ function getExtension(mimeType: string): string {
       return 'bin';
   }
 }
+
+/**
+ * POST /api/v2/evidence/upload-sessions
+ * Creates a controlled, expiring upload session for an assigned polling unit
+ */
+evidenceRouter.post('/upload-sessions', async (c) => {
+  const caller = c.get('user');
+  const callerAssignments = c.get('assignments');
+  const db = createDb(c.env.DB);
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ success: false, error: { code: 'INVALID_JSON', message: 'Malformed JSON payload.' } }, 400);
+  }
+
+  const {
+    purpose = 'result_photo',
+    contentType = 'image/jpeg',
+    stateCode: rawState,
+    lgaCode: rawLga,
+    wardCode: rawWard,
+    pollingUnitCode: rawPu,
+    contestId,
+  } = body;
+
+  let stateCode = rawState ? String(rawState).trim().toUpperCase() : '';
+  let lgaCode = rawLga ? String(rawLga).trim().padStart(2, '0') : '';
+  let wardCode = rawWard ? String(rawWard).trim().padStart(2, '0') : '';
+  let pollingUnitCode = rawPu ? String(rawPu).trim().padStart(3, '0') : '';
+
+  // Authoritative assignment authorization check
+  if (!isSuperAdmin(callerAssignments)) {
+    const activeAssignments = (callerAssignments || []).filter((a) => a.isActive);
+    if (activeAssignments.length === 0) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_ASSIGNMENT',
+            message: `User '${caller.loginId}' does not have an active duty assignment to create upload sessions.`,
+          },
+        },
+        403
+      );
+    }
+
+    const isOfficer = activeAssignments.some((a) => a.role === 'ELECTION_OFFICER');
+    const officerAssoc = pollingUnitCode
+      ? activeAssignments.find(
+          (a) =>
+            a.role === 'ELECTION_OFFICER' &&
+            a.pollingUnitCode === pollingUnitCode.trim().padStart(3, '0') &&
+            (!wardCode || a.wardCode === wardCode.trim().padStart(2, '0')) &&
+            (!lgaCode || a.lgaCode === lgaCode.trim().padStart(2, '0')) &&
+            (!stateCode || a.stateCode === stateCode.trim().toUpperCase())
+        )
+      : activeAssignments.find((a) => a.role === 'ELECTION_OFFICER');
+
+    if (isOfficer) {
+      if (!officerAssoc) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'FORBIDDEN_ASSIGNMENT',
+              message: `Election Officer '${caller.loginId}' is not assigned to Polling Unit ${stateCode || 'XX'}-${lgaCode || 'XX'}-${wardCode || 'XX'}-${pollingUnitCode || 'XXX'}.`,
+            },
+          },
+          403
+        );
+      }
+      // Authoritatively bind coordinates from duty assignment
+      stateCode = officerAssoc.stateCode;
+      lgaCode = officerAssoc.lgaCode;
+      wardCode = officerAssoc.wardCode;
+      pollingUnitCode = officerAssoc.pollingUnitCode;
+    } else {
+      if (!stateCode || !hasGeographicAuthority(callerAssignments, stateCode, lgaCode || undefined, wardCode || undefined)) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'FORBIDDEN_SCOPE',
+              message: `User '${caller.loginId}' lacks geographic authority for location ${stateCode || 'unspecified'}-${lgaCode || '*'}-${wardCode || '*'}.`,
+            },
+          },
+          403
+        );
+      }
+    }
+  } else {
+    // Super Admin defaults if not specified for system operations
+    stateCode = stateCode || 'FC';
+    lgaCode = lgaCode || '06';
+    wardCode = wardCode || '01';
+    pollingUnitCode = pollingUnitCode || '001';
+  }
+
+  const sessionId = crypto.randomUUID();
+  const evidenceId = crypto.randomUUID();
+  const year = new Date().getFullYear();
+  const ext = getExtension(contentType);
+  const objectKey = `evidence/${year}/${contestId || 'general'}/${stateCode}/${lgaCode}/${wardCode}/${pollingUnitCode}/${evidenceId}.${ext}`;
+  const maxBytes = contentType.startsWith('video/') ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
+
+  await db.insert(evidenceUploadSessions).values({
+    id: sessionId,
+    objectKey,
+    purpose: purpose === 'declaration_video' ? 'declaration_video' : 'result_photo',
+    contentType,
+    maxBytes,
+    isMultipart: 0,
+    stateCode,
+    lgaCode,
+    wardCode,
+    pollingUnitCode,
+    contestId: contestId || null,
+    requestedBy: caller.id,
+    status: 'granted',
+    createdAt: now.toISOString(),
+    expiresAt,
+  });
+
+  return c.json(
+    {
+      success: true,
+      data: {
+        sessionId,
+        evidenceId,
+        objectKey,
+        purpose,
+        contentType,
+        maxBytes,
+        expiresAt,
+      },
+    },
+    201
+  );
+});
 
 /**
  * POST /api/v2/evidence/upload
@@ -144,6 +287,70 @@ evidenceRouter.post('/upload', async (c) => {
       { success: false, error: { code: 'EMPTY_FILE', message: 'Uploaded file cannot be empty.' } },
       400
     );
+  }
+
+  // Assignment authorization check
+  const callerAssignments = c.get('assignments') || [];
+  if (!isSuperAdmin(callerAssignments)) {
+    const activeAssignments = callerAssignments.filter((a) => a.isActive);
+    if (activeAssignments.length === 0) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'FORBIDDEN_ASSIGNMENT',
+            message: `User '${caller.loginId}' does not have an active duty assignment to upload evidence.`,
+          },
+        },
+        403
+      );
+    }
+
+    const isOfficer = activeAssignments.some((a) => a.role === 'ELECTION_OFFICER');
+    const officerAssoc = pollingUnitCode
+      ? activeAssignments.find(
+          (a) =>
+            a.role === 'ELECTION_OFFICER' &&
+            a.pollingUnitCode === pollingUnitCode.trim().padStart(3, '0') &&
+            (!wardCode || a.wardCode === wardCode.trim().padStart(2, '0')) &&
+            (!lgaCode || a.lgaCode === lgaCode.trim().padStart(2, '0')) &&
+            (!stateCode || a.stateCode === stateCode.trim().toUpperCase())
+        )
+      : activeAssignments.find((a) => a.role === 'ELECTION_OFFICER');
+
+    if (isOfficer) {
+      if (!officerAssoc) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'FORBIDDEN_ASSIGNMENT',
+              message: `Election Officer '${caller.loginId}' cannot upload evidence for unassigned Polling Unit ('${pollingUnitCode}').`,
+            },
+          },
+          403
+        );
+      }
+      // Authoritatively bind coordinates from the verified duty assignment
+      stateCode = officerAssoc.stateCode;
+      lgaCode = officerAssoc.lgaCode;
+      wardCode = officerAssoc.wardCode;
+      pollingUnitCode = officerAssoc.pollingUnitCode;
+    } else {
+      // Supervisor or intermediate administrator: must have geographic authority over provided coordinates
+      if (!stateCode || !hasGeographicAuthority(callerAssignments, stateCode, lgaCode || undefined, wardCode || undefined)) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: 'FORBIDDEN_SCOPE',
+              message: `User '${caller.loginId}' lacks geographic authority for the target location (${stateCode || 'unspecified'}-${lgaCode || '*'}-${wardCode || '*'}).`,
+            },
+          },
+          403
+        );
+      }
+    }
   }
 
   // File type validation
@@ -286,12 +493,118 @@ evidenceRouter.get('/:id', async (c) => {
           403
         );
       }
+    } else {
+      // Parse geographic delimitation from objectKey if submissionId not yet linked
+      // Format: evidence/<year>/<contestId>/<stateCode>/<lgaCode>/<wardCode>/<pollingUnitCode>/<id>.<ext>
+      const keyParts = evidence.objectKey ? evidence.objectKey.split('/') : [];
+      if (keyParts.length >= 7) {
+        const keyState = keyParts[3];
+        const keyLga = keyParts[4];
+        const keyWard = keyParts[5];
+        const keyPu = keyParts[6];
+        if (
+          !hasGeographicAuthority(callerAssignments, {
+            stateCode: keyState,
+            lgaCode: keyLga,
+            wardCode: keyWard,
+            pollingUnitCode: keyPu,
+          })
+        ) {
+          return c.json(
+            { success: false, error: { code: 'FORBIDDEN', message: 'Unauthorized to access this evidence record.' } },
+            403
+          );
+        }
+      }
     }
   }
 
   return c.json({
     success: true,
     data: evidence,
+  });
+});
+
+/**
+ * POST /api/v2/evidence/:id/verify
+ * Computes authoritative SHA-256 from R2 object and updates verification status in D1
+ */
+evidenceRouter.post('/:id/verify', async (c) => {
+  const caller = c.get('user');
+  const db = createDb(c.env.DB);
+  const evidenceId = c.req.param('id');
+
+  const [evidence] = await db
+    .select()
+    .from(evidenceFiles)
+    .where(eq(evidenceFiles.id, evidenceId))
+    .limit(1);
+
+  if (!evidence) {
+    return c.json(
+      { success: false, error: { code: 'NOT_FOUND', message: `Evidence record '${evidenceId}' not found.` } },
+      404
+    );
+  }
+
+  if (!c.env.EVIDENCE || typeof c.env.EVIDENCE.get !== 'function') {
+    return c.json(
+      { success: false, error: { code: 'R2_UNAVAILABLE', message: 'Evidence storage bucket is not available.' } },
+      503
+    );
+  }
+
+  const r2Object = await c.env.EVIDENCE.get(evidence.objectKey);
+  if (!r2Object) {
+    return c.json(
+      { success: false, error: { code: 'OBJECT_NOT_FOUND', message: 'Evidence binary not found in R2 storage.' } },
+      404
+    );
+  }
+
+  const arrayBuf = await (r2Object as any).arrayBuffer();
+  const hashDigest = await crypto.subtle.digest('SHA-256', arrayBuf);
+  const authoritativeSha256 = toHex(hashDigest);
+
+  if (evidence.sha256 && evidence.sha256 !== authoritativeSha256) {
+    await db
+      .update(evidenceFiles)
+      .set({ verificationStatus: 'quarantined' })
+      .where(eq(evidenceFiles.id, evidenceId));
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'CHECKSUM_MISMATCH',
+          message: 'Computed SHA-256 does not match recorded checksum. Object quarantined.',
+        },
+      },
+      400
+    );
+  }
+
+  const now = new Date().toISOString();
+  await db
+    .update(evidenceFiles)
+    .set({
+      verificationStatus: 'verified',
+      verifiedAt: now,
+      sha256: authoritativeSha256,
+      fileSizeBytes: arrayBuf.byteLength,
+    })
+    .where(eq(evidenceFiles.id, evidenceId));
+
+  return c.json({
+    success: true,
+    message: 'Evidence verified against Cloudflare R2 binary.',
+    data: {
+      id: evidenceId,
+      objectKey: evidence.objectKey,
+      sha256: authoritativeSha256,
+      fileSizeBytes: arrayBuf.byteLength,
+      verificationStatus: 'verified',
+      verifiedAt: now,
+    },
   });
 });
 
@@ -340,6 +653,28 @@ evidenceRouter.get('/:id/download', async (c) => {
           { success: false, error: { code: 'FORBIDDEN', message: 'Unauthorized to download this evidence file.' } },
           403
         );
+      }
+    } else {
+      // Parse geographic delimitation from objectKey if submissionId not yet linked
+      const keyParts = evidence.objectKey ? evidence.objectKey.split('/') : [];
+      if (keyParts.length >= 7) {
+        const keyState = keyParts[3];
+        const keyLga = keyParts[4];
+        const keyWard = keyParts[5];
+        const keyPu = keyParts[6];
+        if (
+          !hasGeographicAuthority(callerAssignments, {
+            stateCode: keyState,
+            lgaCode: keyLga,
+            wardCode: keyWard,
+            pollingUnitCode: keyPu,
+          })
+        ) {
+          return c.json(
+            { success: false, error: { code: 'FORBIDDEN', message: 'Unauthorized to download this evidence file.' } },
+            403
+          );
+        }
       }
     }
   }

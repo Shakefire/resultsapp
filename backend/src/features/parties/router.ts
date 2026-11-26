@@ -2,7 +2,7 @@
 // Political Parties Master Registry Endpoints (/api/v2/parties)
 
 import { Hono } from 'hono';
-import { eq, and, like } from 'drizzle-orm';
+import { eq, and, like, or } from 'drizzle-orm';
 import type { Env } from '../../types/env';
 import { createDb } from '../../database/client';
 import { authMiddleware, type AuthVariables } from '../../middleware/auth';
@@ -47,13 +47,16 @@ partiesRouter.get('/', async (c) => {
  * View party details and participating contests
  */
 partiesRouter.get('/:id', async (c) => {
-  const partyId = c.req.param('id');
+  const targetParam = c.req.param('id');
+  if (!targetParam) {
+    return c.json({ success: false, error: { code: 'BAD_REQUEST', message: 'Party ID or code required.' } }, 400);
+  }
   const db = createDb(c.env.DB);
 
   const [party] = await db
     .select()
     .from(parties)
-    .where(eq(parties.id, partyId))
+    .where(or(eq(parties.id, targetParam), eq(parties.code, targetParam.toUpperCase())))
     .limit(1);
 
   if (!party) {
@@ -74,7 +77,7 @@ partiesRouter.get('/:id', async (c) => {
     })
     .from(contestParties)
     .innerJoin(contests, eq(contestParties.contestId, contests.id))
-    .where(and(eq(contestParties.partyId, partyId), eq(contestParties.isActive, 1)));
+    .where(and(eq(contestParties.partyId, party.id), eq(contestParties.isActive, 1)));
 
   return c.json({
     success: true,
@@ -168,4 +171,95 @@ partiesRouter.post('/', authMiddleware, requireSuperAdmin(), async (c) => {
     },
     201
   );
+});
+
+/**
+ * PATCH /api/v2/parties/:id
+ * Update political party details. Restricted to SUPER_ADMIN.
+ */
+partiesRouter.patch('/:id', authMiddleware, requireSuperAdmin(), async (c) => {
+  const caller = c.get('user');
+  const authService = c.get('authService');
+  const targetParam = c.req.param('id');
+  if (!targetParam) {
+    return c.json({ success: false, error: { code: 'BAD_REQUEST', message: 'Party ID or code required.' } }, 400);
+  }
+  const db = createDb(c.env.DB);
+
+  const [existing] = await db
+    .select()
+    .from(parties)
+    .where(or(eq(parties.id, targetParam), eq(parties.code, targetParam.toUpperCase())))
+    .limit(1);
+
+  if (!existing) {
+    return c.json(
+      { success: false, error: { code: 'NOT_FOUND', message: 'Political party not found.' } },
+      404
+    );
+  }
+
+  let body: any;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json(
+      { success: false, error: { code: 'INVALID_REQUEST', message: 'Body must be valid JSON.' } },
+      400
+    );
+  }
+
+  const { name, code, registrationCode, isActive, displayOrder } = body;
+  const updates: Record<string, any> = {};
+
+  if (name !== undefined) updates.name = String(name).trim();
+  if (code !== undefined) updates.code = String(code).trim().toUpperCase();
+  if (registrationCode !== undefined) updates.registrationCode = registrationCode ? String(registrationCode).trim() : null;
+  if (isActive !== undefined) updates.isActive = isActive ? 1 : 0;
+  if (displayOrder !== undefined) updates.displayOrder = Number(displayOrder);
+
+  if (Object.keys(updates).length === 0) {
+    return c.json(
+      { success: false, error: { code: 'NO_UPDATES', message: 'No valid update fields provided.' } },
+      400
+    );
+  }
+
+  // If changing code, verify uniqueness
+  if (updates.code && updates.code !== existing.code) {
+    const [dup] = await db.select().from(parties).where(eq(parties.code, updates.code)).limit(1);
+    if (dup && dup.id !== existing.id) {
+      return c.json(
+        { success: false, error: { code: 'PARTY_EXISTS', message: `Party with code "${updates.code}" already exists.` } },
+        409
+      );
+    }
+  }
+
+  await db
+    .update(parties)
+    .set(updates)
+    .where(eq(parties.id, existing.id));
+
+  await authService.logAudit({
+    actorId: caller.id,
+    action: 'PARTY_UPDATED',
+    entityType: 'party',
+    entityId: existing.id,
+    reason: `Updated party fields: ${Object.keys(updates).join(', ')}`,
+    beforeJson: JSON.stringify(existing),
+    afterJson: JSON.stringify({ ...existing, ...updates }),
+  });
+
+  const [updated] = await db
+    .select()
+    .from(parties)
+    .where(eq(parties.id, existing.id))
+    .limit(1);
+
+  return c.json({
+    success: true,
+    message: 'Political party updated successfully.',
+    data: updated,
+  });
 });

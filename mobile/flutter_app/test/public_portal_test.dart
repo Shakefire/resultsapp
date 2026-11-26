@@ -121,46 +121,43 @@ void main() {
     });
   });
 
-  group('Phase 7 Remote Service Tests', () {
+  group('Phase 7 Remote Service Tests (Zero Mocks / Offline Honest Behavior)', () {
     final service = PublicResultsRemoteService(enableNetwork: false);
 
-    test('getPublishedElections returns fallback data when offline', () async {
+    test('getPublishedElections returns empty list when offline without mock data', () async {
       final elections = await service.getPublishedElections();
-      expect(elections.isNotEmpty, true);
-      expect(elections.first.title, contains('General Election'));
+      expect(elections.isEmpty, true);
     });
 
-    test('getPublishedContests returns fallback contests', () async {
+    test('getPublishedContests returns empty list when offline without mock data', () async {
       final contests = await service.getPublishedContests();
-      expect(contests.isNotEmpty, true);
-      expect(contests.first.code, 'PRES-2027');
+      expect(contests.isEmpty, true);
     });
 
-    test('getContestResults returns fallback contest details', () async {
+    test('getContestResults returns null when offline without mock data', () async {
       final detail = await service.getContestResults('cont-pres-2027');
-      expect(detail, isNotNull);
-      expect(detail!.contestName, contains('Presidential Election'));
-      expect(detail.partyVotes.length, 3);
+      expect(detail, isNull);
     });
 
-    test('getContestBreakdown returns state rollups', () async {
+    test('getContestBreakdown returns empty when offline without mock data', () async {
       final breakdown = await service.getContestBreakdown('cont-pres-2027');
-      expect(breakdown.length, 3);
-      expect(breakdown.any((b) => b.entityCode == 'FC'), true);
+      expect(breakdown.isEmpty, true);
     });
 
-    test('exportContestCsv returns valid CSV format', () async {
+    test('exportContestCsv returns header-only without data rows when offline', () async {
       final csv = await service.exportContestCsv('cont-pres-2027');
-      expect(csv.contains('Level,Entity Code,Entity Name'), true);
-      expect(csv.contains('Federal Capital Territory'), true);
+      expect(csv.startsWith('Level,Entity Code,Entity Name'), isTrue);
+      expect(csv.split('\n').where((l) => l.trim().isNotEmpty).length, equals(1));
     });
   });
 
   group('Phase 7 Public Results Screen Tests', () {
-    testWidgets('PublicResultsPortalScreen renders correctly with official transparency UI', (tester) async {
+    testWidgets('PublicResultsPortalScreen renders correctly with empty state when offline', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: PublicResultsPortalScreen(),
+        MaterialApp(
+          home: PublicResultsPortalScreen(
+            service: PublicResultsRemoteService(enableNetwork: false),
+          ),
         ),
       );
 
@@ -169,9 +166,7 @@ void main() {
 
       expect(find.text('Public Results Portal'), findsOneWidget);
       expect(find.text('INEC Official Transparency'), findsOneWidget);
-      expect(find.text('OFFICIAL PUBLISHED'), findsOneWidget);
-      expect(find.text('Candidate & Party Results'), findsOneWidget);
-      expect(find.text('Territorial Breakdown'), findsOneWidget);
+      expect(find.text('No published results available for this selection.'), findsOneWidget);
     });
   });
 }

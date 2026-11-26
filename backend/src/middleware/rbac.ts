@@ -187,7 +187,20 @@ export function canProvisionTarget(
   targetRole: CanonicalRole,
   targetScope: GeographicTarget
 ): { allowed: boolean; reason?: string } {
-  if (!canProvisionFlag) {
+  // Rule: SUPER_ADMIN cannot be created through ordinary account provisioning
+  if (targetRole === 'SUPER_ADMIN') {
+    return {
+      allowed: false,
+      reason: 'SUPER_ADMIN accounts cannot be created through ordinary account provisioning (Controlled bootstrap only). Vertical Privilege Escalation Denied.',
+    };
+  }
+
+  const hasPerm =
+    Boolean(canProvisionFlag) ||
+    callerAssignments.some((a) =>
+      a.isActive && ['SUPER_ADMIN', 'STATE_ADMIN', 'LGA_ADMIN', 'WARD_SUPERVISOR'].includes(a.role)
+    );
+  if (!hasPerm) {
     return { allowed: false, reason: 'Caller does not have user provisioning permissions.' };
   }
 
@@ -238,6 +251,143 @@ export function canProvisionTarget(
     return { allowed: true };
   }
 
-  // Ward Supervisors and Election Officers cannot provision users
+  // WARD_SUPERVISOR can provision ELECTION_OFFICER within their assigned Ward
+  const wardSupervisorAssignment = callerAssignments.find(
+    (a) => a.isActive && a.role === 'WARD_SUPERVISOR'
+  );
+  if (wardSupervisorAssignment) {
+    if (targetRole !== 'ELECTION_OFFICER') {
+      return {
+        allowed: false,
+        reason: 'Ward Supervisors can only provision Election Officers.',
+      };
+    }
+    if (
+      !targetScope.stateCode ||
+      !targetScope.lgaCode ||
+      !targetScope.wardCode ||
+      targetScope.stateCode !== wardSupervisorAssignment.stateCode ||
+      targetScope.lgaCode !== wardSupervisorAssignment.lgaCode ||
+      targetScope.wardCode !== wardSupervisorAssignment.wardCode
+    ) {
+      return {
+        allowed: false,
+        reason: 'Ward Supervisors can only provision Election Officers within their assigned Ward.',
+      };
+    }
+    return { allowed: true };
+  }
+
+  // Election Officers cannot provision users
   return { allowed: false, reason: 'Your role does not permit provisioning user accounts.' };
+}
+
+/**
+ * Validates whether the caller has authority to manage (view details, reset password, change status, revoke sessions) a target user.
+ */
+export function canManageTargetUser(
+  callerAssignments: UserDutyAssignment[],
+  callerId: string,
+  targetAssignments: UserDutyAssignment[],
+  targetUser: { id: string; loginId: string; accountStatus: string }
+): { allowed: boolean; reason?: string } {
+  // SUPER_ADMIN has nationwide authority over all accounts
+  if (isSuperAdmin(callerAssignments)) {
+    return { allowed: true };
+  }
+
+  // Non-Super Admin cannot manage a SUPER_ADMIN account
+  if (isSuperAdmin(targetAssignments)) {
+    return {
+      allowed: false,
+      reason: 'Access denied: Cannot administer a SUPER_ADMIN account.',
+    };
+  }
+
+  // STATE_ADMIN can manage accounts strictly within their state and below STATE_ADMIN tier
+  const stateAdminAssignment = callerAssignments.find((a) => a.isActive && a.role === 'STATE_ADMIN');
+  if (stateAdminAssignment) {
+    const targetHasHigherOrEqual = targetAssignments.some(
+      (a) => a.isActive && (a.role === 'SUPER_ADMIN' || a.role === 'STATE_ADMIN')
+    );
+    if (targetHasHigherOrEqual) {
+      return {
+        allowed: false,
+        reason: 'State Admins cannot administer accounts at or above their administrative tier.',
+      };
+    }
+
+    const inState = targetAssignments.some(
+      (a) => a.isActive && a.stateCode === stateAdminAssignment.stateCode
+    );
+    if (!inState && targetAssignments.length > 0) {
+      return {
+        allowed: false,
+        reason: 'State Admins can only administer accounts within their assigned state.',
+      };
+    }
+
+    return { allowed: true };
+  }
+
+  // LGA_ADMIN can manage accounts strictly within their LGA and below LGA_ADMIN tier
+  const lgaAdminAssignment = callerAssignments.find((a) => a.isActive && a.role === 'LGA_ADMIN');
+  if (lgaAdminAssignment) {
+    const targetHasHigherOrEqual = targetAssignments.some(
+      (a) => a.isActive && (a.role === 'SUPER_ADMIN' || a.role === 'STATE_ADMIN' || a.role === 'LGA_ADMIN')
+    );
+    if (targetHasHigherOrEqual) {
+      return {
+        allowed: false,
+        reason: 'LGA Admins cannot administer accounts at or above their administrative tier.',
+      };
+    }
+
+    const inLga = targetAssignments.some(
+      (a) =>
+        a.isActive &&
+        a.stateCode === lgaAdminAssignment.stateCode &&
+        a.lgaCode === lgaAdminAssignment.lgaCode
+    );
+    if (!inLga && targetAssignments.length > 0) {
+      return {
+        allowed: false,
+        reason: 'LGA Admins can only administer accounts within their assigned LGA.',
+      };
+    }
+
+    return { allowed: true };
+  }
+
+  // WARD_SUPERVISOR can manage ELECTION_OFFICER accounts in their ward
+  const wardAssignment = callerAssignments.find((a) => a.isActive && a.role === 'WARD_SUPERVISOR');
+  if (wardAssignment) {
+    const nonElectionOfficers = targetAssignments.some(
+      (a) => a.isActive && a.role !== 'ELECTION_OFFICER'
+    );
+    if (nonElectionOfficers) {
+      return {
+        allowed: false,
+        reason: 'Ward Supervisors can only administer Election Officers.',
+      };
+    }
+
+    const inWard = targetAssignments.some(
+      (a) =>
+        a.isActive &&
+        a.stateCode === wardAssignment.stateCode &&
+        a.lgaCode === wardAssignment.lgaCode &&
+        a.wardCode === wardAssignment.wardCode
+    );
+    if (!inWard && targetAssignments.length > 0) {
+      return {
+        allowed: false,
+        reason: 'Ward Supervisors can only administer Election Officers within their assigned Ward.',
+      };
+    }
+
+    return { allowed: true };
+  }
+
+  return { allowed: false, reason: 'Your role does not grant account administration privileges.' };
 }

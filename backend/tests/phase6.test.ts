@@ -106,20 +106,24 @@ describe('Phase 6 Result Aggregation & Collation Engine', () => {
     expect(natBody.data.totalVotesCast).toBe(300);
     expect(natBody.data.submittedPollingUnits).toBe(1);
 
-    // Verify Party Breakdown
+    // Verify Party Breakdown (zero-vote participants preserved)
     const parties = natBody.data.partyVotes;
-    expect(parties).toHaveLength(3);
-    expect(parties[0].partyCode).toBe('APC');
-    expect(parties[0].voteCount).toBe(150);
-    expect(parties[0].percentage).toBe(51.72); // 150 / 290 * 100
+    expect(parties.length).toBeGreaterThanOrEqual(3);
+    const apc = parties.find((p: any) => p.partyCode === 'APC');
+    expect(apc.voteCount).toBe(150);
+    expect(apc.percentage).toBe(51.72); // 150 / 290 * 100
 
-    expect(parties[1].partyCode).toBe('LP');
-    expect(parties[1].voteCount).toBe(90);
-    expect(parties[1].percentage).toBe(31.03); // 90 / 290 * 100
+    const lp = parties.find((p: any) => p.partyCode === 'LP');
+    expect(lp.voteCount).toBe(90);
+    expect(lp.percentage).toBe(31.03); // 90 / 290 * 100
 
-    expect(parties[2].partyCode).toBe('PDP');
-    expect(parties[2].voteCount).toBe(50);
-    expect(parties[2].percentage).toBe(17.24); // 50 / 290 * 100
+    const pdp = parties.find((p: any) => p.partyCode === 'PDP');
+    expect(pdp.voteCount).toBe(50);
+    expect(pdp.percentage).toBe(17.24); // 50 / 290 * 100
+
+    // Zero-vote participants are preserved with voteCount = 0
+    const zeroParties = parties.filter((p: any) => p.voteCount === 0);
+    expect(zeroParties.length).toBeGreaterThan(0);
 
     // 3. Verify State-level rollup (FC)
     const stateRow = sqlite.prepare(`
@@ -519,5 +523,241 @@ describe('Phase 6 Result Aggregation & Collation Engine', () => {
     const body: any = await recalcRes.json();
     expect(body.success).toBe(true);
     expect(body.message).toContain('successfully recalculated');
+  });
+
+  it('completeness tracking returns reporting percentages and outstanding polling units', async () => {
+    const { env } = createTestEnv();
+    const superToken = await getAuthToken(env, 'admin.super', 'SuperAdmin@2027!');
+
+    // 1. Contest completeness
+    const contestCompReq = new Request(
+      'http://localhost/api/v2/collation/contests/CONT-PRES-2027/completeness',
+      {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }
+    );
+    const contestCompRes = await app.fetch(contestCompReq, env);
+    expect(contestCompRes.status).toBe(200);
+    const contestCompBody: any = await contestCompRes.json();
+    expect(contestCompBody.success).toBe(true);
+    expect(contestCompBody.data.contestId).toBe('CONT-PRES-2027');
+    expect(contestCompBody.data.totalPollingUnits).toBeGreaterThan(0);
+    expect(contestCompBody.data.coveragePercentage).toBeDefined();
+
+    // 2. Election completeness
+    const electionCompReq = new Request(
+      'http://localhost/api/v2/collation/elections/ELEC-GEN-2027/completeness',
+      {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }
+    );
+    const electionCompRes = await app.fetch(electionCompReq, env);
+    expect(electionCompRes.status).toBe(200);
+    const electionCompBody: any = await electionCompRes.json();
+    expect(electionCompBody.success).toBe(true);
+    expect(electionCompBody.data.electionId).toBe('ELEC-GEN-2027');
+    expect(electionCompBody.data.totalContests).toBeGreaterThan(0);
+  });
+
+  it('endpoint hierarchy (/national, /states/:id, /lgas/:id, /wards/:id) returns authoritative aggregates', async () => {
+    const { env } = createTestEnv();
+    const officerToken = await getAuthToken(env, 'po.amac.pu001', 'ElectionOfficer001@2027!');
+
+    // Submit a PU result
+    await app.fetch(
+      new Request('http://localhost/api/v2/results', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${officerToken}`,
+        },
+        body: JSON.stringify({
+          contestId: 'CONT-PRES-2027',
+          stateCode: 'FC',
+          lgaCode: '06',
+          wardCode: '01',
+          pollingUnitCode: '001',
+          registeredVoters: 500,
+          accreditedVoters: 250,
+          rejectedBallots: 5,
+          partyVotes: [{ partyId: 'party-apc', voteCount: 245 }],
+        }),
+      }),
+      env
+    );
+
+    const superToken = await getAuthToken(env, 'admin.super', 'SuperAdmin@2027!');
+
+    // /national
+    const natRes = await app.fetch(
+      new Request('http://localhost/api/v2/collation/national?contestId=CONT-PRES-2027', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(natRes.status).toBe(200);
+    const natData: any = await natRes.json();
+    expect(natData.success).toBe(true);
+    expect(natData.data.length).toBeGreaterThan(0);
+    expect(natData.data[0].level).toBe('national');
+
+    // /states/FC
+    const stateRes = await app.fetch(
+      new Request('http://localhost/api/v2/collation/states/FC?contestId=CONT-PRES-2027', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(stateRes.status).toBe(200);
+    const stateData: any = await stateRes.json();
+    expect(stateData.success).toBe(true);
+    expect(stateData.data[0].level).toBe('state');
+
+    // /lgas/FC-06
+    const lgaRes = await app.fetch(
+      new Request('http://localhost/api/v2/collation/lgas/FC-06?contestId=CONT-PRES-2027', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(lgaRes.status).toBe(200);
+    const lgaData: any = await lgaRes.json();
+    expect(lgaData.success).toBe(true);
+    expect(lgaData.data[0].level).toBe('lga');
+
+    // /wards/FC-06-01
+    const wardRes = await app.fetch(
+      new Request('http://localhost/api/v2/collation/wards/FC-06-01?contestId=CONT-PRES-2027', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(wardRes.status).toBe(200);
+    const wardData: any = await wardRes.json();
+    expect(wardData.success).toBe(true);
+    expect(wardData.data[0].level).toBe('ward');
+  });
+
+  it('admin collation jobs and DLQ inspection endpoints return system health and logs', async () => {
+    const { env } = createTestEnv();
+    const superToken = await getAuthToken(env, 'admin.super', 'SuperAdmin@2027!');
+
+    // Trigger recalculation to produce a job record
+    await app.fetch(
+      new Request('http://localhost/api/v2/collation/recalculate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${superToken}`,
+        },
+        body: JSON.stringify({ contestId: 'CONT-PRES-2027' }),
+      }),
+      env
+    );
+
+    // GET /api/v2/admin/collation/jobs
+    const jobsRes = await app.fetch(
+      new Request('http://localhost/api/v2/admin/collation/jobs', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(jobsRes.status).toBe(200);
+    const jobsBody: any = await jobsRes.json();
+    expect(jobsBody.success).toBe(true);
+    expect(jobsBody.count).toBeGreaterThan(0);
+    expect(jobsBody.data[0].contestId).toBe('CONT-PRES-2027');
+
+    // GET /api/v2/admin/collation/jobs/:id
+    const jobId = jobsBody.data[0].id;
+    const singleJobRes = await app.fetch(
+      new Request(`http://localhost/api/v2/admin/collation/jobs/${jobId}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(singleJobRes.status).toBe(200);
+    const singleJobBody: any = await singleJobRes.json();
+    expect(singleJobBody.data.id).toBe(jobId);
+
+    // GET /api/v2/admin/collation/dlq
+    const dlqRes = await app.fetch(
+      new Request('http://localhost/api/v2/admin/collation/dlq', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${superToken}` },
+      }),
+      env
+    );
+    expect(dlqRes.status).toBe(200);
+    const dlqBody: any = await dlqRes.json();
+    expect(dlqBody.success).toBe(true);
+    expect(dlqBody.data.dlqQueueName).toBe('electoral-collation-dlq-v2-staging');
+    expect(dlqBody.data.status).toBe('healthy');
+  });
+
+  it('routes poisoned messages to DLQ after 3 failed attempts in queue consumer', async () => {
+    const { env } = createTestEnv();
+
+    const dlqMessages: any[] = [];
+    const mockDLQ = {
+      send: async (msg: any) => {
+        dlqMessages.push(msg);
+      },
+    };
+    (env as any).COLLATION_DLQ = mockDLQ;
+
+    let ackCalled = false;
+    let retryCalled = false;
+
+    // Poisoned message with invalid non-existent contest that causes error
+    const message: any = {
+      id: 'poison-msg-1',
+      timestamp: new Date(),
+      attempts: 3,
+      body: {
+        type: 'RESULT_SUBMITTED',
+        eventId: 'evt-poison-1',
+        contestId: 'NON_EXISTENT_CONTEST_ID',
+        electionId: 'ELEC-GEN-2027',
+        submissionId: 'sub-poison',
+        delimitationCode: 'FC-06-01-001',
+        stateCode: 'FC',
+        lgaCode: '06',
+        wardCode: '01',
+        pollingUnitCode: '001',
+        totalVotesCast: 100,
+        totalValidVotes: 100,
+        submittedBy: 'usr-officer',
+        timestamp: new Date().toISOString(),
+      },
+      ack: () => {
+        ackCalled = true;
+      },
+      retry: () => {
+        retryCalled = true;
+      },
+    };
+
+    const batch: any = {
+      queue: 'electoral-collation-alerts-v2-staging',
+      messages: [message],
+    };
+
+    await handleQueueBatch(batch, env as any);
+
+    // Message should be routed to DLQ and acknowledged on primary queue
+    expect(dlqMessages.length).toBe(1);
+    expect(dlqMessages[0].originalMessageId).toBe('poison-msg-1');
+    expect(dlqMessages[0].attempts).toBe(3);
+    expect(ackCalled).toBe(true);
+    expect(retryCalled).toBe(false);
   });
 });

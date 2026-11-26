@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { handleQueueBatch } from '../src/queues/consumer';
 import type { Env } from '../src/types/env';
 import type { QueueMessage } from '../src/queues/types';
+import { createTestEnv } from './helpers/test-d1';
 
 function createMockQueueEnv() {
   const insertMock = vi.fn().mockReturnValue({
@@ -32,7 +33,7 @@ function createMockQueueEnv() {
 
 describe('Cloudflare Queue Consumer (electoral-collation-alerts-v2)', () => {
   it('processes SUPER_ADMIN_CORRECTION_ALERT and acknowledges message', async () => {
-    const { env } = createMockQueueEnv();
+    const { env } = createTestEnv();
 
     const ackMock = vi.fn();
     const retryMock = vi.fn();
@@ -42,8 +43,8 @@ describe('Cloudflare Queue Consumer (electoral-collation-alerts-v2)', () => {
       timestamp: new Date(),
       body: {
         type: 'SUPER_ADMIN_CORRECTION_ALERT',
-        contestId: 'c1',
-        pollingUnitId: 'pu1',
+        contestId: 'CONT-PRES-2027',
+        pollingUnitId: 'FC-06-01-001',
         submissionId: 'sub1',
         correctionId: 'corr1',
         adminUserId: 'admin1',

@@ -103,16 +103,6 @@ adminPublicationsRouter.post('/:contestId/publish', async (c) => {
   try {
     const result = await pubService.publishContest(contestId, caller.id, body.notes);
 
-    // Audit log
-    await authService.logAudit({
-      actorId: caller.id,
-      action: 'CONTEST_PUBLISHED',
-      entityType: 'contest',
-      entityId: contestId,
-      reason: `Contest '${contest.name}' officially published by ${caller.loginId}`,
-      afterJson: JSON.stringify(result),
-    });
-
     return c.json({
       success: true,
       message: `Contest '${contest.name}' has been successfully published.`,
@@ -204,16 +194,6 @@ adminPublicationsRouter.post('/:contestId/unpublish', async (c) => {
   const pubService = new PublicationService(db);
   try {
     const result = await pubService.unpublishContest(contestId, caller.id, reason);
-
-    // Audit log
-    await authService.logAudit({
-      actorId: caller.id,
-      action: 'CONTEST_UNPUBLISHED',
-      entityType: 'contest',
-      entityId: contestId,
-      reason: `Contest '${contest.name}' unpublished by ${caller.loginId}. Reason: ${reason}`,
-      afterJson: JSON.stringify(result),
-    });
 
     return c.json({
       success: true,

@@ -154,9 +154,9 @@ describe('Phase 7 Public Results Publication and Transparency', () => {
     expect(resultData.data.contest.id).toBe('CONT-PRES-2027');
     expect(resultData.data.aggregate.totalValidVotes).toBe(590);
     expect(resultData.data.aggregate.totalVotesCast).toBe(600);
-    expect(resultData.data.aggregate.partyVotes.length).toBe(3);
-    expect(resultData.data.aggregate.partyVotes[0].partyCode).toBe('APC');
-    expect(resultData.data.aggregate.partyVotes[0].voteCount).toBe(300);
+    expect(resultData.data.aggregate.partyVotes.length).toBeGreaterThanOrEqual(3);
+    const apc = resultData.data.aggregate.partyVotes.find((p: any) => p.partyCode === 'APC');
+    expect(apc.voteCount).toBe(300);
   });
 
   it('3. Public elections, contests, and summary endpoints', async () => {
@@ -430,5 +430,196 @@ describe('Phase 7 Public Results Publication and Transparency', () => {
       env
     );
     expect(expRes.status).toBe(404);
+  });
+
+  it('9. Direct /api/v2/public routes verification', async () => {
+    const { env } = createTestEnv();
+
+    // Publish contest first
+    await app.fetch(
+      new Request('http://localhost/api/v2/admin/publications/CONT-PRES-2027/publish', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${superAdminToken}` },
+      }),
+      env
+    );
+
+    // 1. GET /api/v2/public/elections
+    const elecRes = await app.fetch(new Request('http://localhost/api/v2/public/elections'), env);
+    expect(elecRes.status).toBe(200);
+    const elecData: any = await elecRes.json();
+    expect(elecData.success).toBe(true);
+    expect(elecData.count).toBe(1);
+    expect(elecData.data[0].id).toBe('ELEC-GEN-2027');
+
+    // 2. GET /api/v2/public/elections/ELEC-GEN-2027
+    const singleElecRes = await app.fetch(new Request('http://localhost/api/v2/public/elections/ELEC-GEN-2027'), env);
+    expect(singleElecRes.status).toBe(200);
+    const singleElecData: any = await singleElecRes.json();
+    expect(singleElecData.success).toBe(true);
+    expect(singleElecData.data.title).toContain('General Election');
+    expect(singleElecData.data.publishedContestsCount).toBe(1);
+
+    // 3. GET /api/v2/public/elections/ELEC-GEN-2027/contests
+    const elecContestsRes = await app.fetch(new Request('http://localhost/api/v2/public/elections/ELEC-GEN-2027/contests'), env);
+    expect(elecContestsRes.status).toBe(200);
+    const elecContestsData: any = await elecContestsRes.json();
+    expect(elecContestsData.success).toBe(true);
+    expect(elecContestsData.count).toBe(1);
+    expect(elecContestsData.data[0].id).toBe('CONT-PRES-2027');
+
+    // 4. GET /api/v2/public/contests/CONT-PRES-2027/results
+    const contestRes = await app.fetch(new Request('http://localhost/api/v2/public/contests/CONT-PRES-2027/results'), env);
+    expect(contestRes.status).toBe(200);
+    const contestData: any = await contestRes.json();
+    expect(contestData.success).toBe(true);
+    expect(contestData.data.contest.id).toBe('CONT-PRES-2027');
+    expect(contestData.data.aggregate.totalValidVotes).toBe(590);
+
+    // 5. GET /api/v2/public/contests/CONT-PRES-2027/history
+    const histRes = await app.fetch(new Request('http://localhost/api/v2/public/contests/CONT-PRES-2027/history'), env);
+    expect(histRes.status).toBe(200);
+    const histData: any = await histRes.json();
+    expect(histData.success).toBe(true);
+    expect(histData.contestId).toBe('CONT-PRES-2027');
+  });
+
+  it('10. Public geographic filtering endpoint restricted to published dataset', async () => {
+    const { env } = createTestEnv();
+
+    // Before publication: empty geography
+    const preGeoRes = await app.fetch(new Request('http://localhost/api/v2/public/results/geography'), env);
+    expect(preGeoRes.status).toBe(200);
+    const preGeoData: any = await preGeoRes.json();
+    expect(preGeoData.data.length).toBe(0);
+
+    // Publish contest
+    await app.fetch(
+      new Request('http://localhost/api/v2/admin/publications/CONT-PRES-2027/publish', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${superAdminToken}` },
+      }),
+      env
+    );
+
+    // 1. Filter states where published data exists
+    const geoStatesRes = await app.fetch(new Request('http://localhost/api/v2/public/results/geography'), env);
+    expect(geoStatesRes.status).toBe(200);
+    const geoStatesData: any = await geoStatesRes.json();
+    expect(geoStatesData.success).toBe(true);
+    expect(geoStatesData.level).toBe('state');
+    expect(geoStatesData.data.length).toBeGreaterThan(0);
+    const fcState = geoStatesData.data.find((s: any) => s.stateCode === 'FC');
+    expect(fcState).toBeDefined();
+
+    // 2. Filter LGAs in State FC
+    const geoLgasRes = await app.fetch(new Request('http://localhost/api/v2/public/results/geography?stateCode=FC'), env);
+    expect(geoLgasRes.status).toBe(200);
+    const geoLgasData: any = await geoLgasRes.json();
+    expect(geoLgasData.success).toBe(true);
+    expect(geoLgasData.level).toBe('lga');
+    expect(geoLgasData.data.length).toBeGreaterThan(0);
+    const amac = geoLgasData.data.find((l: any) => l.lgaCode === '06');
+    expect(amac).toBeDefined();
+
+    // 3. Filter Wards in State FC LGA 06
+    const geoWardsRes = await app.fetch(new Request('http://localhost/api/v2/public/results/geography?stateCode=FC&lgaCode=06'), env);
+    expect(geoWardsRes.status).toBe(200);
+    const geoWardsData: any = await geoWardsRes.json();
+    expect(geoWardsData.success).toBe(true);
+    expect(geoWardsData.level).toBe('ward');
+    expect(geoWardsData.data.length).toBeGreaterThan(0);
+  });
+
+  it('11. Public search across published contests and stations with strict privacy', async () => {
+    const { env } = createTestEnv();
+
+    // 1. Invalid search query (< 2 characters) returns 400
+    const invRes = await app.fetch(new Request('http://localhost/api/v2/public/results/search?q=a'), env);
+    expect(invRes.status).toBe(400);
+
+    // Publish contest
+    await app.fetch(
+      new Request('http://localhost/api/v2/admin/publications/CONT-PRES-2027/publish', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${superAdminToken}` },
+      }),
+      env
+    );
+
+    // 2. Search for contest by name
+    const qContestRes = await app.fetch(new Request('http://localhost/api/v2/public/results/search?q=Presid'), env);
+    expect(qContestRes.status).toBe(200);
+    const qContestData: any = await qContestRes.json();
+    expect(qContestData.success).toBe(true);
+    expect(qContestData.data.contests.length).toBeGreaterThan(0);
+    expect(qContestData.data.contests[0].code).toBe('PRES-2027');
+
+    // 3. Search for polling unit station
+    const qPuRes = await app.fetch(new Request('http://localhost/api/v2/public/results/search?q=001'), env);
+    expect(qPuRes.status).toBe(200);
+    const qPuData: any = await qPuRes.json();
+    expect(qPuData.success).toBe(true);
+    expect(qPuData.data.pollingUnits.length).toBeGreaterThan(0);
+    const puMatch = qPuData.data.pollingUnits[0];
+    expect(puMatch.pollingUnitCode).toBe('001');
+
+    // Strict Privacy Verification: Zero PII
+    expect(puMatch.submittedBy).toBeUndefined();
+    expect(puMatch.phone).toBeUndefined();
+    expect(puMatch.email).toBeUndefined();
+    expect(puMatch.password).toBeUndefined();
+  });
+
+  it('12. Republication lifecycle and rate limiting headers', async () => {
+    const { env } = createTestEnv();
+
+    // 1. Initial publication
+    await app.fetch(
+      new Request('http://localhost/api/v2/admin/publications/CONT-PRES-2027/publish', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${superAdminToken}` },
+      }),
+      env
+    );
+
+    // 2. Withdraw
+    await app.fetch(
+      new Request('http://localhost/api/v2/admin/publications/CONT-PRES-2027/unpublish', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${superAdminToken}`,
+        },
+        body: JSON.stringify({ reason: 'Audit recount verification' }),
+      }),
+      env
+    );
+
+    // Verify 404
+    const lockRes = await app.fetch(new Request('http://localhost/api/v2/public/results/CONT-PRES-2027'), env);
+    expect(lockRes.status).toBe(404);
+
+    // 3. Republish
+    const repubRes = await app.fetch(
+      new Request('http://localhost/api/v2/admin/publications/CONT-PRES-2027/publish', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${superAdminToken}`,
+        },
+        body: JSON.stringify({ notes: 'Republished following full audit verification' }),
+      }),
+      env
+    );
+    expect(repubRes.status).toBe(200);
+
+    // 4. Verify public access restored & rate limit headers present
+    const pubRes = await app.fetch(new Request('http://localhost/api/v2/public/results/CONT-PRES-2027'), env);
+    expect(pubRes.status).toBe(200);
+    expect(pubRes.headers.get('X-RateLimit-Limit')).toBe('120');
+    expect(pubRes.headers.get('X-RateLimit-Remaining')).toBeDefined();
+    expect(pubRes.headers.get('X-RateLimit-Reset')).toBeDefined();
+    expect(pubRes.headers.get('Cache-Control')).toContain('public');
   });
 });

@@ -14,6 +14,8 @@ class OfflineResultDraft {
     required this.electionId,
     required this.contestId,
     this.delimitationCode,
+    this.userId,
+    this.isProvisional = false,
     this.registeredVoters = 0,
     this.accreditedVoters = 0,
     this.ballotsIssued,
@@ -55,6 +57,8 @@ class OfflineResultDraft {
   String electionId;
   String contestId;
   String? delimitationCode;
+  String? userId;
+  bool isProvisional;
 
   int registeredVoters;
   int accreditedVoters;
@@ -93,12 +97,13 @@ class OfflineResultDraft {
   DateTime updatedAt;
 
   // ─── Status Getters ──────────────────────────────────────────────────────────
-  bool get isDraft => syncStatus == 'draft';
-  bool get isPending => syncStatus == 'pending';
-  bool get isSyncing => syncStatus == 'syncing';
-  bool get isSynced => syncStatus == 'synced';
-  bool get isConflict => syncStatus == 'conflict';
-  bool get isFailed => syncStatus == 'failed';
+  bool get isDraft => syncStatus == 'draft' || syncStatus == 'LOCAL_DRAFT';
+  bool get isPending => syncStatus == 'pending' || syncStatus == 'QUEUED';
+  bool get isSyncing => syncStatus == 'syncing' || syncStatus == 'SYNCING';
+  bool get isSynced => syncStatus == 'synced' || syncStatus == 'SERVER_CONFIRMED';
+  bool get isServerConfirmed => isSynced;
+  bool get isConflict => syncStatus == 'conflict' || syncStatus == 'CONFLICT';
+  bool get isFailed => syncStatus == 'failed' || syncStatus == 'SYNC_FAILED';
 
   bool get hasFigures => partyVotes.isNotEmpty && (accreditedVoters > 0 || totalValidVotes > 0);
   bool get hasPhoto => photoLocalPath != null && photoLocalPath!.isNotEmpty;
@@ -111,18 +116,22 @@ class OfflineResultDraft {
   bool get isComplete => hasFigures && hasPhoto && hasVideo && hasLocation;
 
   String get syncStatusDisplay {
-    switch (syncStatus) {
-      case 'draft':
+    switch (syncStatus.toUpperCase()) {
+      case 'DRAFT':
+      case 'LOCAL_DRAFT':
         return 'Draft (Working Offline)';
-      case 'pending':
+      case 'PENDING':
+      case 'QUEUED':
         return 'Saved Locally — Pending Sync';
-      case 'syncing':
+      case 'SYNCING':
         return 'Synchronizing...';
-      case 'synced':
+      case 'SYNCED':
+      case 'SERVER_CONFIRMED':
         return 'Confirmed by Server';
-      case 'conflict':
+      case 'CONFLICT':
         return 'Sync Conflict (Preserved Locally)';
-      case 'failed':
+      case 'FAILED':
+      case 'SYNC_FAILED':
         return 'Sync Failed';
       default:
         return syncStatus;
@@ -137,6 +146,8 @@ class OfflineResultDraft {
       'election_id': electionId,
       'contest_id': contestId,
       'delimitation_code': delimitationCode,
+      'user_id': userId,
+      'is_provisional': isProvisional ? 1 : 0,
       'registered_voters': registeredVoters,
       'accredited_voters': accreditedVoters,
       'ballots_issued': ballotsIssued,
@@ -189,6 +200,8 @@ class OfflineResultDraft {
       electionId: map['election_id'] as String,
       contestId: map['contest_id'] as String? ?? 'CONT-PRES-2027',
       delimitationCode: map['delimitation_code'] as String?,
+      userId: map['user_id'] as String?,
+      isProvisional: (map['is_provisional'] as num?)?.toInt() == 1,
       registeredVoters: (map['registered_voters'] as num?)?.toInt() ?? 0,
       accreditedVoters: (map['accredited_voters'] as num?)?.toInt() ?? 0,
       ballotsIssued: (map['ballots_issued'] as num?)?.toInt(),

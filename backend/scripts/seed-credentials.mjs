@@ -13,36 +13,37 @@ const dbPath = path.resolve(
 
 const db = new DatabaseSync(dbPath);
 
+// WARNING: Local Development Seeding Only! Never use in production environments.
 const SEED_CREDENTIALS = [
   {
     userId: 'user-super-admin-01',
     loginId: 'admin.super',
-    password: 'SuperAdmin@2027!',
+    password: process.env.DEV_SUPER_ADMIN_PASSWORD || 'SuperAdmin@2027!',
   },
   {
     userId: 'user-state-admin-la',
     loginId: 'admin.state.lagos',
-    password: 'StateAdminLA@2027!',
+    password: process.env.DEV_STATE_ADMIN_LA_PASSWORD || 'StateAdminLA@2027!',
   },
   {
     userId: 'user-state-admin-fc',
     loginId: 'admin.state.fct',
-    password: 'StateAdminFC@2027!',
+    password: process.env.DEV_STATE_ADMIN_FC_PASSWORD || 'StateAdminFC@2027!',
   },
   {
     userId: 'user-lga-admin-amac',
     loginId: 'admin.lga.amac',
-    password: 'LgaAdminAMAC@2027!',
+    password: process.env.DEV_LGA_ADMIN_PASSWORD || 'LgaAdminAMAC@2027!',
   },
   {
     userId: 'user-ward-supervisor-01',
     loginId: 'supervisor.ward.01',
-    password: 'WardSupervisor01@2027!',
+    password: process.env.DEV_WARD_SUPERVISOR_PASSWORD || 'WardSupervisor01@2027!',
   },
   {
     userId: 'user-po-officer-01',
     loginId: 'po.amac.pu001',
-    password: 'ElectionOfficer001@2027!',
+    password: process.env.DEV_PO_OFFICER_PASSWORD || 'ElectionOfficer001@2027!',
   },
 ];
 
